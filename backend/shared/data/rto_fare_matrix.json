@@ -1,0 +1,66 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-02T20:15:00+05:30",
+  "description": "Authentic Pune RTO auto-rickshaw tariff rules and destination-cluster fares from major Metro exits.",
+  "tariff_rule": {
+    "base_fare_inr": 30,
+    "base_distance_km": 1.5,
+    "per_km_rate_inr": 18,
+    "night_charge_percent": 25,
+    "waiting_charge_per_hr_inr": 60,
+    "currency": "INR",
+    "formula": "fare = base_fare + max(0, distance_km - base_distance_km) * per_km_rate_inr"
+  },
+  "rto_split_meter_locked": true,
+  "destination_clusters": [
+    {
+      "cluster_id": "hinjawadi_ph1",
+      "name": "Hinjawadi Phase 1",
+      "from_metro_exit": "Shivajinagar Gate 1",
+      "distance_km": 16.0,
+      "estimated_fare_inr": 291
+    },
+    {
+      "cluster_id": "hinjawadi_ph2",
+      "name": "Hinjawadi Phase 2",
+      "from_metro_exit": "Shivajinagar Gate 1",
+      "distance_km": 18.0,
+      "estimated_fare_inr": 327
+    },
+    {
+      "cluster_id": "balewadi_high_street",
+      "name": "Balewadi High Street",
+      "from_metro_exit": "Shivajinagar Gate 1",
+      "distance_km": 12.0,
+      "estimated_fare_inr": 219
+    },
+    {
+      "cluster_id": "eon_it_park",
+      "name": "EON IT Park Kharadi",
+      "from_metro_exit": "Ramwadi Gate 3",
+      "distance_km": 6.0,
+      "estimated_fare_inr": 111
+    },
+    {
+      "cluster_id": "magarpatta_city",
+      "name": "Magarpatta City",
+      "from_metro_exit": "Swargate Gate 1",
+      "distance_km": 9.0,
+      "estimated_fare_inr": 165
+    }
+  ],
+  "fare_examples": [
+    {
+      "route": "Shivajinagar Gate 1 -> Hinjawadi Phase 1",
+      "distance_km": 16.0,
+      "fare_inr": 291,
+      "split_per_person_3_way_inr": 97
+    },
+    {
+      "route": "Ramwadi Gate 3 -> EON IT Park Kharadi",
+      "distance_km": 6.0,
+      "fare_inr": 111,
+      "split_per_person_3_way_inr": 37
+    }
+  ]
+}

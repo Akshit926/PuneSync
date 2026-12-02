@@ -1,0 +1,55 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-02T20:15:00+05:30",
+  "description": "Verified Pune choke points with lat/lng, peak windows, baseline peak/off-peak delays, and recommended departure shifts.",
+  "choke_points": [
+    {
+      "choke_point_id": "cp_bhumkar_wakad",
+      "name": "Bhumkar Chowk & Wakad Flyover",
+      "lat": 18.6000,
+      "lng": 73.7500,
+      "corridor_id": "corridor_pune_mumbai_bypass",
+      "peak_windows": ["08:00-11:00", "17:00-20:00"],
+      "baseline_peak_delay_mins": 25,
+      "baseline_offpeak_delay_mins": 5,
+      "recommended_departure_shift_mins": -20,
+      "affected_modes": ["road", "auto_pod", "pmpml_feeder"]
+    },
+    {
+      "choke_point_id": "cp_sppu_chowk",
+      "name": "Savitribai Phule Pune University Chowk",
+      "lat": 18.5200,
+      "lng": 73.8000,
+      "corridor_id": "corridor_ganeshkhind_road",
+      "peak_windows": ["08:30-10:30", "17:30-19:30"],
+      "baseline_peak_delay_mins": 20,
+      "baseline_offpeak_delay_mins": 5,
+      "recommended_departure_shift_mins": -15,
+      "affected_modes": ["road", "auto_pod", "pmpml_feeder"]
+    },
+    {
+      "choke_point_id": "cp_mundhwa_kharadi",
+      "name": "Mundhwa Chowk & Kharadi Bypass",
+      "lat": 18.5400,
+      "lng": 73.9200,
+      "corridor_id": "corridor_kharadi_bypass",
+      "peak_windows": ["08:30-11:00", "18:00-20:30"],
+      "baseline_peak_delay_mins": 30,
+      "baseline_offpeak_delay_mins": 8,
+      "recommended_departure_shift_mins": -25,
+      "affected_modes": ["road", "auto_pod", "pmpml_feeder"]
+    },
+    {
+      "choke_point_id": "cp_sinhagad_rajaram",
+      "name": "Sinhagad Road Rajaram Bridge",
+      "lat": 18.4800,
+      "lng": 73.8200,
+      "corridor_id": "corridor_sinhagad_road",
+      "peak_windows": ["08:00-10:00", "17:00-19:00"],
+      "baseline_peak_delay_mins": 22,
+      "baseline_offpeak_delay_mins": 6,
+      "recommended_departure_shift_mins": -15,
+      "affected_modes": ["road", "auto_pod", "pmpml_feeder"]
+    }
+  ]
+}

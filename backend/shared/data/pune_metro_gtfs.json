@@ -1,0 +1,230 @@
+{
+  "network": "Pune Metro",
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-02T20:15:00+05:30",
+  "lines": [
+    {
+      "line_id": "aqua",
+      "line_name": "Aqua Line",
+      "route": "Vanaz to Ramwadi",
+      "color": "#00A86B",
+      "inter_station_travel_time_mins": 2,
+      "peak_headway_mins": 6,
+      "off_peak_headway_mins": 10,
+      "base_fare_inr": 10,
+      "max_fare_inr": 35,
+      "stations": [
+        {
+          "station_id": "VNZ",
+          "name": "Vanaz",
+          "lat": 18.5136,
+          "lng": 73.7937,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "AND",
+          "name": "Anand Nagar",
+          "lat": 18.5200,
+          "lng": 73.7955,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "IDL",
+          "name": "Ideal Colony",
+          "lat": 18.5240,
+          "lng": 73.7975,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "NAL",
+          "name": "Nal Stop",
+          "lat": 18.5280,
+          "lng": 73.7995,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "GRW",
+          "name": "Garware College",
+          "lat": 18.5320,
+          "lng": 73.8015,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "DEC",
+          "name": "Deccan Corner",
+          "lat": 18.5360,
+          "lng": 73.8035,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "CSU",
+          "name": "Chhatrapati Sambhaji Udyan",
+          "lat": 18.5400,
+          "lng": 73.8055,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "PMC",
+          "name": "PMC Bhavan",
+          "lat": 18.5440,
+          "lng": 73.8075,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "CCL",
+          "name": "Civil Court",
+          "lat": 18.5480,
+          "lng": 73.8095,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": true,
+          "interchange_with": "purple"
+        },
+        {
+          "station_id": "MNP",
+          "name": "Mangalwar Peth",
+          "lat": 18.5520,
+          "lng": 73.8115,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "MND",
+          "name": "Mandai",
+          "lat": 18.5560,
+          "lng": 73.8135,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "SJN",
+          "name": "Shivajinagar",
+          "lat": 18.5500,
+          "lng": 73.8560,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": true,
+          "interchange_with": "purple"
+        },
+        {
+          "station_id": "YRD",
+          "name": "Yerwada",
+          "lat": 18.5550,
+          "lng": 73.8800,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "RWD",
+          "name": "Ramwadi",
+          "lat": 18.5650,
+          "lng": 73.9100,
+          "exit_gates": ["Gate 1", "Gate 2", "Gate 3"],
+          "fare_zone": 2,
+          "interchange": false
+        }
+      ]
+    },
+    {
+      "line_id": "purple",
+      "line_name": "Purple Line",
+      "route": "PCMC to Swargate",
+      "color": "#7B1FA2",
+      "inter_station_travel_time_mins": 2,
+      "peak_headway_mins": 6,
+      "off_peak_headway_mins": 10,
+      "base_fare_inr": 10,
+      "max_fare_inr": 35,
+      "stations": [
+        {
+          "station_id": "PMC",
+          "name": "PCMC",
+          "lat": 18.6300,
+          "lng": 73.7900,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "TAT",
+          "name": "Tathawade",
+          "lat": 18.6200,
+          "lng": 73.7800,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "NGD",
+          "name": "Nigdi",
+          "lat": 18.6100,
+          "lng": 73.7700,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "BOS",
+          "name": "Bhosari",
+          "lat": 18.6000,
+          "lng": 73.7600,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "DEC",
+          "name": "Deccan Corner",
+          "lat": 18.5360,
+          "lng": 73.8035,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "CCL",
+          "name": "Civil Court",
+          "lat": 18.5480,
+          "lng": 73.8095,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": true,
+          "interchange_with": "aqua"
+        },
+        {
+          "station_id": "SWG",
+          "name": "Swargate",
+          "lat": 18.5000,
+          "lng": 73.8560,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 2,
+          "interchange": false
+        }
+      ]
+    }
+  ],
+  "key_exit_gates": {
+    "Vanaz": "Gate 2",
+    "Shivajinagar": "Gate 1",
+    "Ramwadi": "Gate 3"
+  }
+}

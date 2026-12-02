@@ -1,0 +1,104 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-02T20:15:00+05:30",
+  "description": "PMPML feeder bus routes mapped to Pune Metro exit stations and destination clusters (IT parks / residential).",
+  "routes": [
+    {
+      "route_number": "115P",
+      "route_name": "Vanaz Metro -> Hinjawadi Phase 1",
+      "metro_station": "Vanaz",
+      "exit_gate": "Gate 2",
+      "destination_cluster": "Hinjawadi Phase 1",
+      "destination_lat": 18.5930,
+      "destination_lng": 73.7360,
+      "base_headway_mins": 15,
+      "peak_headway_mins": 10,
+      "off_peak_headway_mins": 20,
+      "duration_mins": 45,
+      "base_fare_inr": 25,
+      "stops": ["Vanaz Gate 2", "Balewadi Phata", "Baner Road", "Hinjawadi Phase 1"]
+    },
+    {
+      "route_number": "204",
+      "route_name": "Shivajinagar Metro -> Balewadi High Street",
+      "metro_station": "Shivajinagar",
+      "exit_gate": "Gate 1",
+      "destination_cluster": "Balewadi High Street",
+      "destination_lat": 18.5720,
+      "destination_lng": 73.7810,
+      "base_headway_mins": 20,
+      "peak_headway_mins": 12,
+      "off_peak_headway_mins": 25,
+      "duration_mins": 30,
+      "base_fare_inr": 20,
+      "stops": ["Shivajinagar Gate 1", "Balewadi Stadium", "Balewadi High Street"]
+    },
+    {
+      "route_number": "158",
+      "route_name": "Ramwadi Metro -> EON IT Park Kharadi",
+      "metro_station": "Ramwadi",
+      "exit_gate": "Gate 3",
+      "destination_cluster": "EON IT Park Kharadi",
+      "destination_lat": 18.5580,
+      "destination_lng": 73.9320,
+      "base_headway_mins": 15,
+      "peak_headway_mins": 10,
+      "off_peak_headway_mins": 20,
+      "duration_mins": 25,
+      "base_fare_inr": 20,
+      "stops": ["Ramwadi Gate 3", "Kharadi Bypass", "EON IT Park"]
+    },
+    {
+      "route_number": "333",
+      "route_name": "Shivajinagar Metro -> Magarpatta City",
+      "metro_station": "Shivajinagar",
+      "exit_gate": "Gate 1",
+      "destination_cluster": "Magarpatta City",
+      "destination_lat": 18.5200,
+      "destination_lng": 73.9200,
+      "base_headway_mins": 30,
+      "peak_headway_mins": 20,
+      "off_peak_headway_mins": 40,
+      "duration_mins": 40,
+      "base_fare_inr": 25,
+      "stops": ["Shivajinagar Gate 1", "Kharadi Bypass", "Magarpatta City"]
+    }
+  ],
+  "destination_clusters": [
+    {
+      "cluster_id": "hinjawadi_ph1",
+      "name": "Hinjawadi Phase 1",
+      "type": "IT Park",
+      "lat": 18.5930,
+      "lng": 73.7360
+    },
+    {
+      "cluster_id": "hinjawadi_ph2",
+      "name": "Hinjawadi Phase 2",
+      "type": "IT Park",
+      "lat": 18.5980,
+      "lng": 73.7240
+    },
+    {
+      "cluster_id": "balewadi_high_street",
+      "name": "Balewadi High Street",
+      "type": "Commercial / Residential",
+      "lat": 18.5720,
+      "lng": 73.7810
+    },
+    {
+      "cluster_id": "eon_it_park",
+      "name": "EON IT Park Kharadi",
+      "type": "IT Park",
+      "lat": 18.5580,
+      "lng": 73.9320
+    },
+    {
+      "cluster_id": "magarpatta_city",
+      "name": "Magarpatta City",
+      "type": "IT Park / Residential",
+      "lat": 18.5200,
+      "lng": 73.9200
+    }
+  ]
+}

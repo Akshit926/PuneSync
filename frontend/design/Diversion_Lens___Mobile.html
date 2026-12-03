@@ -1,0 +1,163 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PuneSync — Report Roadblock (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cf35ac666ce9d67e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F4F8FB',
+        'on-surface': '#023047',
+        'on-surface-muted': '#475569',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#023047',
+        'surface-container-high': '#E6F4FA',
+        'on-surface-container-high': '#023047',
+        'outline': '#8ECAE6',
+        'outline-variant': '#D9EEF7',
+        'primary': '#023047',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#8ECAE6',
+        'on-primary-container': '#023047',
+        'aqua': '#219EBC',
+        'on-aqua': '#2B2B2B',
+        'aqua-container': '#E0F4F9',
+        'on-aqua-container': '#023047',
+        'purple': '#219EBC',
+        'on-purple': '#2B2B2B',
+        'purple-container': '#E0F4F9',
+        'on-purple-container': '#023047',
+        'amber': '#FFB703',
+        'on-amber': '#023047',
+        'amber-container': '#FFF8E1',
+        'on-amber-container': '#023047',
+        'rose': '#FB8500',
+        'on-rose': '#023047',
+        'rose-container': '#FFF0E0',
+        'on-rose-container': '#9A3412',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Minimal Mobile Header -->
+  <header class="sticky top-0 z-30 bg-surface-container/95 backdrop-blur-md border-b border-outline-variant px-gutter-lg py-gutter-sm flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-gutter-xs">
+      <div class="w-8 h-8 rounded-md bg-primary flex items-center justify-center text-on-primary">
+        <span class="material-symbols-outlined text-body-md" aria-hidden="true">directions_transit</span>
+      </div>
+      <span class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">PuneSync</span>
+    </div>
+    <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface border border-outline text-primary font-label text-label-sm">
+      <span class="material-symbols-outlined text-body-sm text-aqua" aria-hidden="true">tune</span>
+      <span data-design-text-token="label-sm">Demo Controls</span>
+    </button>
+  </header>
+
+  <!-- Bright Map Top Half -->
+  <section class="relative h-44 bg-surface-container-high overflow-hidden">
+    <svg viewBox="0 0 390 176" class="absolute inset-0 w-full h-full object-cover" aria-label="Pune Road Alerts Map">
+      <rect width="390" height="176" fill="#EDF4F9"></rect>
+      <path d="M 75 150 L 140 125 L 235 100 L 350 60" fill="none" stroke="#219EBC" stroke-width="4"></path>
+      <circle cx="145" cy="75" r="9" fill="#FB8500" stroke="#FFFFFF" stroke-width="2.5"></circle>
+      <path d="M 130 95 Q 110 55, 175 45" fill="none" stroke="#023047" stroke-width="3" stroke-dasharray="4 3"></path>
+    </svg>
+    <div class="relative z-10 p-gutter-md">
+      <span class="px-gutter-md py-gutter-xs rounded-full bg-rose text-on-rose shadow-sm font-label text-label-sm" data-design-text-token="label-sm">Baner Metro Work • +18m</span>
+    </div>
+  </section>
+
+  <!-- Pure White Bottom Sheet -->
+  <main class="flex-1 -mt-gutter-lg relative z-20 bg-surface-container border-t border-outline-variant rounded-t-xl p-gutter-lg shadow-lg flex flex-col gap-gutter-md">
+    <div class="w-10 h-1 rounded-full bg-outline mx-auto" aria-hidden="true"></div>
+
+    <div role="tablist" aria-label="Commuter Views" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs bg-surface rounded-lg border border-outline-variant">
+      <button role="tab" aria-selected="false" class="px-gutter-xs py-gutter-xs rounded-md text-on-surface-muted font-label text-label-sm">Commute</button>
+      <button role="tab" aria-selected="false" class="px-gutter-xs py-gutter-xs rounded-md text-on-surface-muted font-label text-label-sm">Auto-Pod</button>
+      <button role="tab" aria-selected="true" class="px-gutter-xs py-gutter-xs rounded-md bg-aqua text-on-aqua font-label text-label-sm">Roadblock</button>
+    </div>
+
+    <!-- Camera & Quick Report -->
+    <div class="bg-surface rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-sm">
+      <div class="border-2 border-dashed border-outline rounded-md bg-surface-container p-gutter-md flex items-center justify-center gap-gutter-sm text-aqua">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">photo_camera</span>
+        <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Tap to upload roadblock photo</span>
+      </div>
+      <div class="flex flex-wrap gap-gutter-xs">
+        <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline text-primary font-label text-label-sm">Baner Road Metro work</button>
+        <button type="button" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container border border-outline text-primary font-label text-label-sm">University Chowk jam</button>
+      </div>
+      <button type="button" class="w-full py-gutter-xs rounded-md bg-primary text-on-primary font-label text-label-md">Share Live Road Alert</button>
+    </div>
+
+    <!-- Live Road Alert Card -->
+    <article class="bg-surface rounded-lg p-gutter-md border border-outline-variant flex flex-col gap-gutter-xs">
+      <h3 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Baner Road near Balewadi Phata</h3>
+      <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-rose-container text-on-rose-container font-label text-label-sm" data-design-text-token="label-sm">Metro Line 3 Barricade • +18 mins</span>
+      <p class="font-body text-body-sm text-primary mt-gutter-xs" data-design-text-token="body-sm"><strong>Detour:</strong> Take Sus-Pashan Link Road → Baner Gaon</p>
+    </article>
+  </main>
+
+
+</body></html>

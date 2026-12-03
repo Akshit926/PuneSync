@@ -6,6 +6,20 @@ the application can run without any cloud credentials (Stage 1 in-memory mode).
 """
 
 import os
+from pathlib import Path
+
+# Load .env from the repository root so os.getenv picks it up regardless of
+# how Uvicorn is launched (CLI, Docker, Cloud Run, etc.).
+try:
+    from dotenv import load_dotenv
+
+    _ENV_PATH = Path(__file__).resolve().parent.parent.parent / ".env"
+    if _ENV_PATH.is_file():
+        load_dotenv(dotenv_path=_ENV_PATH, override=False)
+except Exception:
+    # python-dotenv may not be installed; os.environ still works for vars
+    # injected by the shell / Docker / Cloud Run.
+    pass
 
 
 def _get_env(key: str, default: str = "") -> str:

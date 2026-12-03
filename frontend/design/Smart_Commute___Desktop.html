@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PuneSync — Plan Commute (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cf35ac666ce9d67e===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#F4F8FB',
+        'on-surface': '#023047',
+        'on-surface-muted': '#475569',
+        'surface-container': '#FFFFFF',
+        'on-surface-container': '#023047',
+        'surface-container-high': '#E6F4FA',
+        'on-surface-container-high': '#023047',
+        'outline': '#8ECAE6',
+        'outline-variant': '#D9EEF7',
+        'primary': '#023047',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#8ECAE6',
+        'on-primary-container': '#023047',
+        'aqua': '#219EBC',
+        'on-aqua': '#2B2B2B',
+        'aqua-container': '#E0F4F9',
+        'on-aqua-container': '#023047',
+        'purple': '#219EBC',
+        'on-purple': '#2B2B2B',
+        'purple-container': '#E0F4F9',
+        'on-purple-container': '#023047',
+        'amber': '#FFB703',
+        'on-amber': '#023047',
+        'amber-container': '#FFF8E1',
+        'on-amber-container': '#023047',
+        'rose': '#FB8500',
+        'on-rose': '#023047',
+        'rose-container': '#FFF0E0',
+        'on-rose-container': '#9A3412',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '20px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Minimal Consumer-Friendly Header -->
+  <header class="sticky top-0 z-30 bg-surface-container/95 backdrop-blur-md border-b border-outline-variant px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md shadow-sm">
+    <!-- Left: PuneSync Logo -->
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-9 h-9 rounded-md bg-primary flex items-center justify-center text-on-primary shadow-sm">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">directions_transit</span>
+      </div>
+      <span class="font-headline text-headline-md text-primary" data-design-text-token="headline-md">PuneSync</span>
+    </div>
+
+    <!-- Center: Simple Travel Preference Pill -->
+    <div class="flex items-center gap-gutter-xs bg-surface p-gutter-xs rounded-full border border-outline" role="group" aria-label="Travel Preference">
+      <button type="button" onclick="selectPref(this)" class="pref-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">bolt</span>
+        <span data-design-text-token="label-md">Fastest</span>
+      </button>
+      <button type="button" onclick="selectPref(this)" class="pref-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface-muted hover:text-primary font-label text-label-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">savings</span>
+        <span data-design-text-token="label-md">Budget</span>
+      </button>
+      <button type="button" onclick="selectPref(this)" class="pref-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface-muted hover:text-primary font-label text-label-md transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">shield</span>
+        <span data-design-text-token="label-md">Women-Only / Comfort</span>
+      </button>
+    </div>
+
+    <!-- Right: Subtle Demo Controls Menu -->
+    <div class="relative">
+      <button type="button" onclick="toggleDemoMenu()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container border border-outline text-primary font-label text-label-md hover:bg-surface-container-high transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-body-md text-aqua" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-md">Demo Controls</span>
+        <span class="material-symbols-outlined text-body-sm" aria-hidden="true">expand_more</span>
+      </button>
+      <div id="demo-menu" class="hidden absolute right-0 mt-gutter-sm w-64 bg-surface-container border border-outline rounded-lg p-gutter-sm shadow-lg z-40">
+        <button type="button" onclick="triggerFullBus()" class="w-full text-left px-gutter-md py-gutter-sm rounded-md hover:bg-surface-container-high text-body-sm text-primary flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-md text-rose" aria-hidden="true">bus_alert</span>
+          <span>Mark Bus 115P Full</span>
+        </button>
+        <button type="button" onclick="resetDemo()" class="w-full text-left px-gutter-md py-gutter-sm rounded-md hover:bg-surface-container-high text-body-sm text-on-surface-muted flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">restart_alt</span>
+          <span>Reset Commute</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 55/45 Split Workspace -->
+  <main class="flex-1 grid grid-cols-12 min-h-0">
+
+    <!-- Left ~55% (7 cols): Bright, Friendly Pune Street Map Canvas -->
+    <section class="col-span-12 lg:col-span-7 relative bg-surface-container-high border-r border-outline-variant overflow-hidden min-h-96 flex flex-col justify-between p-gutter-xl">
+      <svg viewBox="0 0 800 640" class="absolute inset-0 w-full h-full object-cover" aria-label="Bright Pune Street &amp; Transit Map">
+        <rect width="800" height="640" fill="#EDF4F9"></rect>
+        <!-- Soft Pastel Parks & Blocks -->
+        <rect x="40" y="50" width="170" height="120" rx="16" fill="#E3EFF7"></rect>
+        <rect x="470" y="390" width="210" height="140" rx="16" fill="#E3EFF7"></rect>
+        <!-- Mula-Mutha River (Soft Sky Blue) -->
+        <path d="M 40 410 Q 240 355, 430 370 T 770 280" fill="none" stroke="#CBE7F5" stroke-width="20" stroke-linecap="round"></path>
+        <!-- Soft Pastel Roads -->
+        <path d="M 90 100 L 260 250 L 430 350 L 660 460" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M 130 530 L 290 430 L 470 335 L 700 190" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M 90 180 Q 170 300, 155 480" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"></path>
+
+        <!-- Direct Cab Route (Dashed UT Orange) -->
+        <path d="M 220 500 L 250 385 L 290 250 L 185 135" fill="none" stroke="#FB8500" stroke-width="3.5" stroke-dasharray="8 6" opacity="0.85"></path>
+
+        <!-- Pune Metro Aqua Line (Blue Green #219EBC) -->
+        <path d="M 190 490 L 290 430 L 470 335 L 690 210" fill="none" stroke="#219EBC" stroke-width="6" stroke-linecap="round"></path>
+
+        <!-- Active PuneSync Route (Prussian Blue #023047) -->
+        <path d="M 220 500 L 290 430 L 190 490 L 165 340 L 185 135" fill="none" stroke="#023047" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path>
+
+        <!-- Station Dots -->
+        <circle cx="220" cy="500" r="8" fill="#FFFFFF" stroke="#023047" stroke-width="3"></circle>
+        <circle cx="290" cy="430" r="8" fill="#FFFFFF" stroke="#219EBC" stroke-width="3"></circle>
+        <circle cx="190" cy="490" r="9" fill="#FFB703" stroke="#023047" stroke-width="3"></circle>
+        <circle cx="470" cy="335" r="10" fill="#FFFFFF" stroke="#023047" stroke-width="3.5"></circle>
+        <circle cx="185" cy="135" r="9" fill="#023047" stroke="#FFFFFF" stroke-width="3"></circle>
+      </svg>
+
+      <!-- Clean Tappable Map Pills (Top) -->
+      <div class="relative z-10 flex flex-wrap items-start justify-between gap-gutter-sm">
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-rose text-on-rose shadow-md font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">traffic</span>
+          <span data-design-text-token="label-md">Bhumkar Chowk • +38m delay</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container border border-outline text-primary shadow-md font-label text-label-md">
+          <span class="material-symbols-outlined text-body-md text-rose" aria-hidden="true">construction</span>
+          <span data-design-text-token="label-md">Baner Metro Work</span>
+        </button>
+      </div>
+
+      <!-- Clean Map Legend (Bottom) -->
+      <div class="relative z-10 flex flex-wrap items-end justify-between gap-gutter-md">
+        <div class="bg-surface-container/95 backdrop-blur-md border border-outline-variant rounded-lg px-gutter-lg py-gutter-md shadow-md flex flex-wrap items-center gap-gutter-lg">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-5 h-1.5 rounded-full bg-primary inline-block"></span>
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Best Route (46m)</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-5 h-1.5 rounded-full bg-aqua inline-block"></span>
+            <span class="font-label text-label-sm text-primary" data-design-text-token="label-sm">Pune Metro Aqua Line</span>
+          </div>
+          <div class="flex items-center gap-gutter-xs">
+            <span class="w-5 h-1 border-t-2 border-dashed border-rose inline-block"></span>
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">Direct Road (83m)</span>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Recenter map" class="w-10 h-10 rounded-full bg-surface-container border border-outline-variant shadow-md flex items-center justify-center text-primary hover:bg-surface-container-high">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">my_location</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Right ~45% (5 cols): Simplified 3-Tab Commuter Drawer -->
+    <aside class="col-span-12 lg:col-span-5 bg-surface flex flex-col gap-gutter-lg p-gutter-xl overflow-y-auto">
+      <!-- 3-Tab Switcher -->
+      <div role="tablist" aria-label="Commuter Views" class="grid grid-cols-3 gap-gutter-xs p-gutter-xs bg-surface-container rounded-lg border border-outline-variant shadow-sm">
+        <button role="tab" aria-selected="true" class="px-gutter-sm py-gutter-sm rounded-md bg-aqua text-on-aqua font-label text-label-md shadow-sm">
+          <span data-design-text-token="label-md">Plan Commute</span>
+        </button>
+        <button role="tab" aria-selected="false" class="px-gutter-sm py-gutter-sm rounded-md text-on-surface-muted hover:text-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Shared Auto-Pod</span>
+        </button>
+        <button role="tab" aria-selected="false" class="px-gutter-sm py-gutter-sm rounded-md text-on-surface-muted hover:text-primary font-label text-label-md">
+          <span data-design-text-token="label-md">Report Roadblock</span>
+        </button>
+      </div>
+
+      <!-- From -> To Search Card -->
+      <div class="bg-surface-container rounded-lg p-gutter-xl shadow-sm border border-outline-variant flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-gutter-xs" data-design-text-token="label-sm">From</label>
+            <input type="text" value="Kothrud Depot" class="w-full rounded-md bg-surface border border-outline text-primary font-body text-body-md px-gutter-md py-gutter-sm focus:border-aqua focus:ring-0">
+          </div>
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-gutter-xs" data-design-text-token="label-sm">To</label>
+            <input type="text" value="Hinjawadi Phase 2" class="w-full rounded-md bg-surface border border-outline text-primary font-body text-body-md px-gutter-md py-gutter-sm focus:border-aqua focus:ring-0">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 items-end gap-gutter-md">
+          <div>
+            <label class="block font-label text-label-sm text-on-surface-muted mb-gutter-xs" data-design-text-token="label-sm">Leave at</label>
+            <input type="text" value="09:15 AM" class="w-full rounded-md bg-surface border border-outline text-primary font-mono text-mono-md tabular-nums px-gutter-md py-gutter-sm focus:border-aqua focus:ring-0">
+          </div>
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="sm:col-span-2 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-md bg-primary text-on-primary font-label text-label-lg hover:bg-aqua hover:text-on-aqua transition-colors duration-state-change shadow-sm">
+            <span class="material-symbols-outlined text-body-md" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg">Find Best Route</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Tip Banner (Soft Sky Blue + Selective Yellow Icon) -->
+      <div class="bg-aqua-container border border-outline rounded-lg p-gutter-lg flex items-center gap-gutter-md">
+        <div class="w-10 h-10 rounded-full bg-amber flex items-center justify-center text-on-amber shrink-0">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">lightbulb</span>
+        </div>
+        <p class="font-body text-body-md text-primary text-pretty" data-design-text-token="body-md">
+          Leave at <strong class="font-mono">08:55 AM</strong> (20 mins early) to skip Wakad traffic and save <strong>36 mins</strong> at Bhumkar Chowk.
+        </p>
+      </div>
+
+      <!-- Route Choice Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md items-stretch">
+        <article class="bg-surface-container rounded-lg p-gutter-lg border-2 border-primary shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-primary" data-design-text-token="label-md">Best Multimodal Plan</span>
+            <p class="font-mono text-mono-lg text-primary tabular-nums" data-design-text-token="mono-lg">46 mins • ₹50</p>
+          </div>
+          <span class="self-start px-gutter-sm py-gutter-xs rounded-full bg-amber text-on-amber font-label text-label-sm" data-design-text-token="label-sm">Saves ₹210 • 37m faster</span>
+        </article>
+
+        <article class="bg-surface-container rounded-lg p-gutter-lg border border-outline-variant shadow-sm flex flex-col justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-on-surface-muted" data-design-text-token="label-md">Direct Cab / Bike</span>
+            <p class="font-mono text-mono-lg text-on-surface-muted tabular-nums" data-design-text-token="mono-lg">83 mins • ₹260</p>
+          </div>
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-rose-container text-on-rose-container font-label text-label-sm self-start" data-design-text-token="label-sm">+38m Bhumkar delay</span>
+        </article>
+      </div>
+
+      <!-- Step-by-Step Journey Timeline -->
+      <div class="bg-surface-container rounded-lg p-gutter-xl border border-outline-variant shadow-sm flex flex-col gap-gutter-lg">
+        <h2 class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Your Step-by-Step Journey</h2>
+
+        <!-- Step 1 -->
+        <div class="flex gap-gutter-md">
+          <div class="flex flex-col items-center">
+            <span class="w-9 h-9 rounded-full bg-surface-container-high border border-outline flex items-center justify-center text-primary">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">directions_walk</span>
+            </span>
+            <span class="w-0.5 flex-1 bg-outline-variant my-gutter-xs"></span>
+          </div>
+          <div class="flex-1 pb-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Walk 6m to Anand Nagar</span>
+              <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">08:55 AM</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted mt-gutter-xs" data-design-text-token="body-sm">Arrive at Anand Nagar Metro by 09:01 AM • Free</p>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="flex gap-gutter-md">
+          <div class="flex flex-col items-center">
+            <span class="w-9 h-9 rounded-full bg-aqua flex items-center justify-center text-on-aqua">
+              <span class="material-symbols-outlined text-body-md" aria-hidden="true">directions_subway</span>
+            </span>
+            <span class="w-0.5 flex-1 bg-outline-variant my-gutter-xs"></span>
+          </div>
+          <div class="flex-1 pb-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">Pune Metro 18m → Vanaz</span>
+              <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">09:01 AM</span>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted mt-gutter-xs" data-design-text-token="body-sm">Aqua Line • Skips Paud Road traffic • ₹20</p>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flex gap-gutter-md">
+          <div class="flex flex-col items-center">
+            <span id="leg3-icon-wrap" class="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-on-primary">
+              <span id="leg3-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">directions_bus</span>
+            </span>
+          </div>
+          <div class="flex-1 flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span id="leg3-title" class="font-headline text-headline-sm text-primary" data-design-text-token="headline-sm">PMPML 115P → Hinjawadi Ph 2</span>
+              <span class="font-mono text-mono-md text-primary tabular-nums" data-design-text-token="mono-md">09:24 AM</span>
+            </div>
+            <p id="leg3-meta" class="font-body text-body-sm text-on-surface-muted" data-design-text-token="body-sm">17 mins from Vanaz Gate 2 • Arrives 09:41 AM • ₹25</p>
+
+            <!-- Friendly 1-Tap Crowd Feedback Buttons -->
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <span class="font-label text-label-sm text-on-surface-muted mr-gutter-xs" data-design-text-token="label-sm">How crowded is the bus?</span>
+              <button type="button" onclick="resetDemo()" class="px-gutter-md py-gutter-xs rounded-full bg-amber text-on-amber font-label text-label-sm">Seats Free</button>
+              <button type="button" onclick="setStanding()" class="px-gutter-md py-gutter-xs rounded-full bg-amber-container border border-amber text-on-amber-container font-label text-label-sm">Standing</button>
+              <button type="button" onclick="triggerFullBus()" class="px-gutter-md py-gutter-xs rounded-full bg-rose-container border border-rose text-on-rose-container font-label text-label-sm">Full</button>
+            </div>
+
+            <!-- Friendly Selective Yellow Notice (when Full is tapped) -->
+            <div id="full-notice" class="hidden p-gutter-md rounded-md bg-amber-container border border-amber flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-on-amber text-headline-md shrink-0" aria-hidden="true">electric_rickshaw</span>
+              <p class="font-body text-body-sm text-primary" data-design-text-token="body-sm">
+                Bus is full — switched you to a <strong>Shared Auto-Pod (₹30)</strong> at Vanaz Gate 2.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    function toggleDemoMenu() {
+      document.getElementById('demo-menu').classList.toggle('hidden');
+    }
+    function selectPref(btn) {
+      document.querySelectorAll('.pref-pill').forEach(p => {
+        p.className = 'pref-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full text-on-surface-muted hover:text-primary font-label text-label-md transition-colors duration-state-change';
+      });
+      btn.className = 'pref-pill inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md transition-colors duration-state-change';
+    }
+    function setStanding() {
+      document.getElementById('full-notice').classList.add('hidden');
+      document.getElementById('leg3-meta').textContent = '17 mins from Vanaz Gate 2 • Standing room only • ₹25';
+    }
+    function triggerFullBus() {
+      document.getElementById('full-notice').classList.remove('hidden');
+      document.getElementById('leg3-icon').textContent = 'electric_rickshaw';
+      document.getElementById('leg3-title').textContent = 'Shared Auto-Pod → Hinjawadi Ph 2';
+      document.getElementById('leg3-meta').textContent = '15 mins from Vanaz Gate 2 • Arrives 09:39 AM • ₹30 split';
+      document.getElementById('demo-menu').classList.add('hidden');
+    }
+    function resetDemo() {
+      document.getElementById('full-notice').classList.add('hidden');
+      document.getElementById('leg3-icon').textContent = 'directions_bus';
+      document.getElementById('leg3-title').textContent = 'PMPML 115P → Hinjawadi Ph 2';
+      document.getElementById('leg3-meta').textContent = '17 mins from Vanaz Gate 2 • Arrives 09:41 AM • ₹25';
+      document.getElementById('demo-menu').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "PuneSync",
+  "description": "Multimodal Pune transit planner, shared Auto-Pod matcher, and live roadblock diversion lens.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

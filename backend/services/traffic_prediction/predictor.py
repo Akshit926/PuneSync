@@ -1,16 +1,20 @@
-"""PuneSync Traffic Prediction — Delay Predictor (Prediction Engine 1).
+"""
+PuneSync Traffic Prediction — Delay Predictor (Prediction Engine 1).
 
 Hybrid delay formula::
 
     predicted_delay = ML_baseline_delay(corridor, hour, minute_bucket,
                                          day_of_week, active_diversions)
-                    + sum(diversion.delay_mins * exp(-0.35 * age_hours))
+                    + sum(diversion.delay_mins * exp(-DECAY * age_hours))
 
 for active diversions affecting that corridor.
 
 Also provides a departure-optimization sweep that evaluates
-``T - 25m``, ``T - 15m``, ``T``, ``T + 15m`` and selects the departure
-timestamp that minimizes total travel time.
+``T - 25m``, ``T - 15m``, ``T``, ``T + 15m`` (configurable via config) and
+selects the departure timestamp that minimizes total travel time.
+
+All constants (decay, departure offsets) are loaded from shared/config.py.
+day_of_week / is_weekend are computed dynamically from travel_date.
 """
 
 import math
@@ -26,8 +30,12 @@ BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__
 if BACKEND_DIR not in sys.path:
     sys.path.insert(0, BACKEND_DIR)
 
+from shared.config import DEPARTURE_OFFSETS, PULSE_DECAY_CONSTANT  # noqa: E402
 from shared.repository import PuneSyncRepository  # noqa: E402
 from ml.train_models import ensure_models_trained, load_choke_model  # noqa: E402
+
+# Diversion age decay constant (configurable via env PULSE_DECAY_CONSTANT).
+DECAY_CONSTANT = PULSE_DECAY_CONSTANT
 
 
 class DelayPredictor:
@@ -37,6 +45,35 @@ class DelayPredictor:
         self.corridor_index_map: Dict[str, int] = self.meta["corridor_index_map"]
         self.feature_columns: List[str] = self.meta["feature_columns"]
         self.repo = repo or PuneSyncRepository()
+
+    # ------------------------------------------------------------------ #
+    # Helpers
+    # ------------------------------------------------------------------ #
+    @staticmethod
+    def _parse_travel_date(travel_date: Optional[str]) -> datetime:
+        """Parse travel_date (YYYY-MM-DD) or default to now."""
+        if travel_date:
+            try:
+                return datetime.strptime(travel_date, "%Y-%m-%d").replace(
+                    tzinfo=timezone.utc
+                )
+            except (ValueError, TypeError):
+                pass
+        return datetime.now(timezone.utc)
+
+    @staticmethod
+    def _day_of_week_from_dt(dt: datetime) -> int:
+        """Monday=0, Sunday=6."""
+        return dt.weekday()
+
+    @staticmethod
+    def _is_weekend_from_dt(dt: datetime) -> int:
+        return 1 if dt.weekday() >= 5 else 0
+
+    @staticmethod
+    def _add_minutes(time_str: str, delta_mins: int) -> str:
+        dt = datetime.strptime(time_str, "%H:%M") + timedelta(minutes=delta_mins)
+        return dt.strftime("%H:%M")
 
     # ------------------------------------------------------------------ #
     # Layer 1 — ML baseline delay
@@ -91,7 +128,8 @@ class DelayPredictor:
                 age_hours = max(0.0, (now - reported).total_seconds() / 3600.0)
             except Exception:
                 age_hours = 0.0
-            weighted = d.delay_mins * math.exp(-0.35 * age_hours)
+            # Exponential age decay: older diversions count less.
+            weighted = d.delay_mins * math.exp(-DECAY_CONSTANT * age_hours)
             weighted_delay += weighted
             diversion_details.append(
                 {
@@ -122,11 +160,6 @@ class DelayPredictor:
     # ------------------------------------------------------------------ #
     # Departure optimization sweep
     # ------------------------------------------------------------------ #
-    @staticmethod
-    def _add_minutes(time_str: str, delta_mins: int) -> str:
-        dt = datetime.strptime(time_str, "%H:%M") + timedelta(minutes=delta_mins)
-        return dt.strftime("%H:%M")
-
     def optimize_departure(
         self,
         requested_departure: str,
@@ -135,18 +168,25 @@ class DelayPredictor:
         day_of_week: int = 1,
         is_weekend: int = 0,
         is_raining: int = 0,
+        travel_date: Optional[str] = None,
+        offsets: Optional[List[int]] = None,
     ) -> Dict[str, Any]:
-        """Evaluate T-25, T-15, T, T+15 and return the departure minimizing total time.
-
-        Total time for a candidate departure = base_travel_mins + hybrid_delay
-        at that candidate's hour/minute_bucket.
         """
-        candidates = [
-            ("T - 25m", -25),
-            ("T - 15m", -15),
-            ("T", 0),
-            ("T + 15m", +15),
-        ]
+        Evaluate candidate departures and return the one minimizing total time.
+
+        Candidate offsets come from config.DEPARTURE_OFFSETS (default: [-25, -15, 0, 15]).
+        day_of_week / is_weekend are computed dynamically from travel_date when
+        provided; otherwise the explicit parameters are used.
+        """
+        # Compute day_of_week / is_weekend dynamically from travel_date.
+        if travel_date:
+            dt = self._parse_travel_date(travel_date)
+            day_of_week = self._day_of_week_from_dt(dt)
+            is_weekend = self._is_weekend_from_dt(dt)
+
+        candidate_offsets = offsets if offsets is not None else DEPARTURE_OFFSETS
+
+        candidates = [(f"T {delta:+d}m", delta) for delta in candidate_offsets]
 
         results: List[Dict[str, Any]] = []
         for label, delta in candidates:

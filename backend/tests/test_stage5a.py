@@ -37,7 +37,7 @@ from services.app_state import shared_repo  # noqa: E402
 class TestStage5AMetroGraph(unittest.TestCase):
     """30-station Pune Metro spatial graph tests."""
 
-    def setUp(self):
+    def setUp(self): 
         self.repo = PuneSyncRepository()
         self.repo._seed_reference_data()
         self.graph = PuneSpatialGraph(repo=self.repo)

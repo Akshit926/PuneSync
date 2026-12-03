@@ -206,6 +206,17 @@ class PuneSpatialGraph:
                     loc["lat"], loc["lng"], resolved_name=loc["name"]
                 )
 
+        # Fallback: try metro station name lookup (case-insensitive)
+        for station in self.stations.values():
+            if station.name.lower() == name_or_coords.lower():
+                return self._resolve_by_coords(
+                    station.lat, station.lng, resolved_name=station.name
+                )
+            if name_or_coords.lower() in station.name.lower():
+                return self._resolve_by_coords(
+                    station.lat, station.lng, resolved_name=station.name
+                )
+
         # Unknown location — return as-is with no coords
         return {
             "resolved_name": name_or_coords,

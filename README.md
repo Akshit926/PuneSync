@@ -19,7 +19,7 @@ PuneSync is an **action-first urban mobility execution engine** that actively or
 
 ---
 
-## 🏗️ Build Roadmap (6 Stages)
+## 🏗️ Build Roadmap (7 Stages)
 
 | Stage | Status | Description |
 |-------|--------|-------------|
@@ -27,8 +27,9 @@ PuneSync is an **action-first urban mobility execution engine** that actively or
 | **Stage 2** | ✅ Complete | Hybrid ML training pipeline (choke-point delay + PMPML crowd classifier) |
 | **Stage 3** | ✅ Complete | Prediction & synchronization microservices (`traffic_prediction` + `transit_telemetry`) |
 | **Stage 4** | ✅ Complete | Execution microservices (`pod_matching` + `diversion_ai`) & gateway orchestrator |
-| **Stage 5** | ⬜ Pending | React + Vite + Tailwind + Leaflet frontend PWA |
-| **Stage 6** | ⬜ Pending | Multi-stage Dockerfile & Google Cloud Run deployment |
+| **Stage 5** | ✅ Complete | React + Vite + Tailwind frontend PWA with backend API integration |
+| **Stage 6** | ✅ Complete | Firestore persistence, auto-learning feedback sink, trip complete endpoint |
+| **Stage 7** | ✅ Complete | Full-stack frontend-to-backend integration & Cloud Run packaging |
 
 ---
 
@@ -37,16 +38,41 @@ PuneSync is an **action-first urban mobility execution engine** that actively or
 ```
 punesync/
 ├── README.md
+├── Dockerfile                    # Multi-stage build for Google Cloud Run
+├── frontend/
+│   ├── package.json            # Frontend dependencies
+│   ├── vite.config.ts          # Vite config with /api dev proxy
+│   ├── index.html
+│   ├── tsconfig.json
+│   ├── .env.example            # Frontend environment variables
+│   └── src/
+│       ├── main.tsx            # React entry point
+│       ├── App.tsx             # Root component + backend wiring + SSE
+│       ├── index.css           # Tailwind v4 styles
+│       ├── api/
+│       │   └── punesyncApi.ts  # API & adapter layer (backend <-> frontend)
+│       ├── components/
+│       │   ├── Header.tsx      # Demo controls + preference pills
+│       │   ├── AutoPodTab.tsx  # Shared auto-pod matching & reservations
+│       │   ├── PuneMap.tsx     # Google Maps integration
+│       │   ├── RoadblockTab.tsx# Roadblock reporting + Gemini lens
+│       │   └── SmartCommuteTab.tsx # Route planning + crowd feedback
+│       ├── data/
+│       │   └── puneTransitData.ts # Fallback route planner + preset data
+│       └── types/
+│           └── commute.ts      # TypeScript interfaces
 └── backend/
     ├── requirements.txt              # Pinned Python dependencies
     ├── gateway/
     │   ├── __init__.py
-    │   ├── main.py                   # Master FastAPI app + /api/health, /api/corridors, /api/traffic/reroute, /api/demo/reset
+    │   ├── main.py                   # Master FastAPI app + /api/health, /api/corridors, /api/traffic/reroute, /api/demo/reset, /api/trips/{id}/complete, /api/stream/{user_id}
     │   └── orchestrator.py           # Decision Engine 3: dynamic mid-trip rerouting + on_new_diversion
     ├── ml/
     │   ├── __init__.py
     │   ├── generate_dataset.py       # Deterministic Pune training dataset generator (seed=42)
     │   ├── train_models.py           # Trains + saves GradientBoostingRegressor + RandomForestClassifier
+    │   ├── feedback_sink.py          # Non-blocking ML feedback logging
+    │   ├── retrain.py                # Continuous ML retrain from feedback sink
     │   ├── data/
     │   │   ├── pune_choke_history.csv    # 10,000 rows — choke-point delay history
     │   │   └── pmpml_crowd_history.csv   # 8,000 rows — PMPML crowd-state history
@@ -85,13 +111,16 @@ punesync/
     │       ├── pmpml_feeders.json        # Routes 115P, 204, 158, 333 + destination clusters
     │       ├── choke_points.json         # 4 verified Pune choke points with peak windows & delays
     │       └── rto_fare_matrix.json      # Authentic Pune RTO auto-rickshaw tariff rules
-    ├── static/                       # Compiled React PWA served here (Stage 5/6)
+    ├── static/                       # Compiled React PWA served here (Stage 7)
     ├── tests/
     │   ├── __init__.py
     │   ├── test_stage1.py            # 13 tests — datasets, schemas, repository
     │   ├── test_stage2.py            # 12 tests — datasets, artifacts, inference
     │   ├── test_stage3.py            # 5 tests — transit/traffic endpoints
-    │   └── test_stage4.py            # 9 tests — pods, diversions, orchestration, gateway
+    │   ├── test_stage4.py            # 9 tests — pods, diversions, orchestration, gateway
+    │   ├── test_stage5a.py           # 29 tests — externalized rules, 30-station metro, personalization
+    │   ├── test_stage5b.py           # 19 tests — real-time consensus, personalized planner, SSE
+    │   └── test_stage6_db.py         # 20 tests — Firestore persistence, auto-learning, regression
     └── .venv/                        # Python virtual environment (--system-site-packages)
 ```
 
@@ -145,9 +174,96 @@ python tests/test_stage1.py   # 13 tests
 python tests/test_stage2.py   # 12 tests
 python tests/test_stage3.py   # 5 tests
 python tests/test_stage4.py   # 9 tests
+python tests/test_stage5a.py  # 29 tests
+python tests/test_stage5b.py  # 19 tests
+python tests/test_stage6_db.py # 20 tests
 ```
 
-**Total: 39 tests, all passing.**
+**Total: 87 tests across 6 stages, all passing.**
+
+---
+
+## 💻 Frontend Quick Start
+
+The React frontend lives in `frontend/` and connects to the FastAPI backend at `http://localhost:8080`.
+
+### Prerequisites
+- Node.js 20+
+- Backend running on `http://localhost:8080`
+
+### Install Dependencies
+
+```bash
+cd frontend
+npm install
+```
+
+### Environment Variables
+
+Create a `.env` file in `frontend/`:
+
+```bash
+VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key
+VITE_API_BASE_URL=http://localhost:8080   # Optional; defaults to relative /api in production
+```
+
+### Run Dev Server (with /api proxy to backend)
+
+```bash
+cd frontend
+npm run dev
+```
+
+The app will be available at `http://localhost:3000`. The Vite dev server proxies `/api` requests to `http://127.0.0.1:8080`.
+
+### Type Check & Build
+
+```bash
+cd frontend
+npm run lint        # TypeScript type check (tsc --noEmit)
+npm run build       # Vite production build -> dist/
+npm run preview     # Preview production build locally
+```
+
+---
+
+## ☁️ Google Cloud Run Deployment
+
+PuneSync is packaged as a single multi-container Docker image that serves both the FastAPI backend and the compiled React frontend.
+
+### Build & Deploy
+
+```bash
+# From the repo root
+gcloud builds submit --tag gcr.io/YOUR_PROJECT/punesync .
+
+gcloud run deploy punesync \
+  --image gcr.io/YOUR_PROJECT/punesync \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --port 8080 \
+  --set-env-vars="ENV=production,GEMINI_API_KEY=YOUR_GEMINI_API_KEY" \
+  --set-env-vars="VITE_GOOGLE_MAPS_API_KEY=YOUR_GOOGLE_MAPS_API_KEY"
+```
+
+### Environment Variables
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `GEMINI_API_KEY` | No | Gemini 2.5 Flash API key for diversion parsing (falls back to deterministic parser) |
+| `FIREBASE_CREDENTIALS_PATH` | No | Path to Firebase service account JSON (falls back to in-memory store) |
+| `PORT` | No | Server port (default: 8080) |
+| `ENV` | No | Environment (`development` or `production`) |
+| `VITE_GOOGLE_MAPS_API_KEY` | No | Google Maps API key embedded in frontend build |
+
+### Local Docker Build
+
+```bash
+docker build -t punesync .
+docker run -p 8080:8080 -e GEMINI_API_KEY=your_key punesync
+```
+
 
 ---
 

@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Lock down all collections: only the authenticated FastAPI backend
+    // service account may mutate operational collections and ML feedback logs.
+    // Direct client SDK reads/writes are denied by default.
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Explicitly deny all client access to each operational collection.
+    match /auto_pods/{document=**} {
+      allow read, write: if false;
+    }
+    match /pmpml_status/{document=**} {
+      allow read, write: if false;
+    }
+    match /live_diversions/{document=**} {
+      allow read, write: if false;
+    }
+    match /active_trips/{document=**} {
+      allow read, write: if false;
+    }
+    match /user_profiles/{document=**} {
+      allow read, write: if false;
+    }
+    match /pmpml_pulse_history/{document=**} {
+      allow read, write: if false;
+    }
+    match /ml_feedback_logs/{document=**} {
+      allow read, write: if false;
+    }
+    match /ml_model_registry/{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

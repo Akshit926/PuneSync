@@ -1,18 +1,22 @@
 """
-PuneSync Continuous ML Retrain Pipeline (Stage 5B).
+PuneSync Continuous ML Retrain Pipeline (Stage 5B + Stage 6).
 
 ``retrain_from_live_telemetry(repository)``:
 
 1. Extracts newly accumulated ``pmpml_pulse_history``, ``live_diversions``,
    and completed ``active_trips`` from ``PuneSyncRepository``.
-2. Appends real feedback rows onto the baseline training datasets
-   (``pune_choke_history.csv``, ``pmpml_crowd_history.csv``) with higher
-   sample weights for fresh real-world telemetry.
-3. Re-runs ``train_models()`` cleanly, hot-reloads the updated ``.joblib``
+2. Pulls un-ingested rows from ``ml_feedback_logs`` (the auto-learning
+   feature sink written by ``ml/feedback_sink.py``).
+3. Merges feedback rows onto the baseline training datasets with sample
+   weights for fresh real-world telemetry.
+4. Re-runs ``train_models()`` cleanly, hot-reloads the updated ``.joblib``
    models into ``DelayPredictor`` and ``CrowdEngine`` in memory without
    restarting the server.
-4. Returns updated validation metrics (``new_mae``, ``new_r2``,
-   ``new_accuracy``, ``samples_added``).
+5. Marks feedback rows as ingested and records the new model version +
+   metrics into ``ml_model_registry``.
+
+Returns updated validation metrics (``new_mae``, ``new_r2``,
+``new_accuracy``, ``samples_added``).
 """
 
 import json
@@ -166,10 +170,59 @@ def _extract_crowd_feedback_rows(repo: PuneSyncRepository) -> List[Dict[str, Any
     return rows
 
 
+def _extract_ml_feedback_rows(repo: PuneSyncRepository) -> Tuple[List[Dict], List[Dict]]:
+    """
+    Extract un-ingested feedback rows from ml_feedback_logs.
+
+    Returns (choke_rows, crowd_rows) where each row is a dict with the
+    feature columns needed for training plus a ``sample_weight`` field.
+    """
+    choke_rows: List[Dict[str, Any]] = []
+    crowd_rows: List[Dict[str, Any]] = []
+
+    feedback = repo.fetch_uningested_feedback(limit=10000)
+    for entry in feedback:
+        model_target = entry.get("model_target")
+        features = entry.get("features", {})
+        sample_weight = entry.get("sample_weight", 1.0)
+
+        if model_target == "choke":
+            # Features: corridor_idx, hour, minute_bucket, day_of_week,
+            #           is_weekend, active_diversions, is_raining
+            # Target: actual_delay_mins
+            delay = entry.get("actual_delay_mins")
+            if delay is None:
+                continue
+            row = dict(features)
+            row["delay_mins"] = float(delay)
+            row["sample_weight"] = float(sample_weight)
+            row["_source"] = "ml_feedback"
+            choke_rows.append(row)
+
+        elif model_target == "crowd":
+            # Features: route_idx, hour, day_of_week, is_weekend,
+            #           headway_mins, is_raining
+            # Target: crowd_label
+            label = entry.get("crowd_label")
+            if label is None:
+                continue
+            row = dict(features)
+            row["crowd_label"] = int(label)
+            row["sample_weight"] = float(sample_weight)
+            row["_source"] = "ml_feedback"
+            crowd_rows.append(row)
+
+    return choke_rows, crowd_rows
+
+
 def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Dict[str, Any]:
     """
     Retrain both ML models using live repository telemetry appended to the
     baseline datasets, then hot-reload the updated models in memory.
+
+    Also pulls un-ingested rows from ml_feedback_logs, merges them with
+    baseline CSVs using sample weights, marks them as ingested, and
+    records the new model version + metrics into ml_model_registry.
 
     Returns:
         {
@@ -179,7 +232,9 @@ def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Di
             "samples_added": int,
             "choke_samples_added": int,
             "crowd_samples_added": int,
+            "feedback_samples_added": int,
             "hot_reloaded": bool,
+            "model_registered": bool,
         }
     """
     repo = repo or PuneSyncRepository()
@@ -188,9 +243,18 @@ def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Di
     choke_feedback = _extract_choke_feedback_rows(repo)
     crowd_feedback = _extract_crowd_feedback_rows(repo)
 
+    # --- Extract un-ingested ML feedback from feature sink ---
+    ml_choke_rows, ml_crowd_rows = _extract_ml_feedback_rows(repo)
+    ml_choke_count = len(ml_choke_rows)
+    ml_crowd_count = len(ml_crowd_rows)
+
+    choke_feedback.extend(ml_choke_rows)
+    crowd_feedback.extend(ml_crowd_rows)
+
     choke_samples_added = len(choke_feedback)
     crowd_samples_added = len(crowd_feedback)
     total_added = choke_samples_added + crowd_samples_added
+    feedback_samples_added = ml_choke_count + ml_crowd_count
 
     # --- Append to baseline datasets with sample weights ---
     choke_df = _load_csv(CHOKES_CSV)
@@ -214,6 +278,14 @@ def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Di
     # --- Re-train models ---
     metrics = train_and_save()
 
+    # --- Mark feedback as ingested ---
+    ingested_ids: List[str] = []
+    for entry in repo.fetch_uningested_feedback(limit=10000):
+        fid = entry.get("feedback_id")
+        if fid:
+            repo.mark_feedback_ingested(fid)
+            ingested_ids.append(fid)
+
     # --- Hot-reload updated models into memory ---
     global _hot_choke_model, _hot_pmpml_model
     try:
@@ -223,6 +295,37 @@ def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Di
     except Exception:
         hot_reloaded = False
 
+    # --- Register new model versions in ml_model_registry ---
+    model_registered = False
+    try:
+        choke_meta_path = CHOKES_META_PATH
+        pmpml_meta_path = PMPML_META_PATH
+
+        with open(choke_meta_path, "r", encoding="utf-8") as fh:
+            choke_meta = json.load(fh)
+        with open(pmpml_meta_path, "r", encoding="utf-8") as fh:
+            pmpml_meta = json.load(fh)
+
+        version = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
+        repo.register_model_version(
+            model_target="choke",
+            version=version,
+            metrics=choke_meta.get("metrics", {}),
+            artifact_path=CHOKES_MODEL_PATH,
+            is_active=True,
+        )
+        repo.register_model_version(
+            model_target="crowd",
+            version=version,
+            metrics=pmpml_meta.get("metrics", {}),
+            artifact_path=PMPML_MODEL_PATH,
+            is_active=True,
+        )
+        model_registered = True
+    except Exception:
+        model_registered = False
+
     return {
         "new_mae": metrics["choke"]["MAE"],
         "new_r2": metrics["choke"]["R2"],
@@ -230,7 +333,9 @@ def retrain_from_live_telemetry(repo: Optional[PuneSyncRepository] = None) -> Di
         "samples_added": total_added,
         "choke_samples_added": choke_samples_added,
         "crowd_samples_added": crowd_samples_added,
+        "feedback_samples_added": feedback_samples_added,
         "hot_reloaded": hot_reloaded,
+        "model_registered": model_registered,
     }
 
 

@@ -1,0 +1,40 @@
+{
+  "indexes": [
+    {
+      "collectionGroup": "pmpml_pulse_history",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "route_no", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "auto_pods",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "metro_station", "order": "ASCENDING" },
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "departure_window", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "live_diversions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "affected_corridor_id", "order": "ASCENDING" },
+        { "fieldPath": "active", "order": "ASCENDING" },
+        { "fieldPath": "created_at", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "ml_feedback_logs",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "model_target", "order": "ASCENDING" },
+        { "fieldPath": "ingested", "order": "ASCENDING" },
+        { "fieldPath": "timestamp", "order": "ASCENDING" }
+      ]
+    }
+  ],
+  "fieldOverrides": []
+}

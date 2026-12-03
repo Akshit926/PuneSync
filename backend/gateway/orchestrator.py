@@ -113,7 +113,15 @@ class Orchestrator:
         hazard_detected = True
 
         # Find the diversion that triggered this reroute (if any).
-        active_diversions = self.repo.list_active_diversions()
+        # Sort by reported_at descending so the most recent (freshest)
+        # diversion takes priority over stale seed diversions. This prevents
+        # an old seed diversion with decayed-to-zero delay from shadowing a
+        # newly reported diversion on the same corridor.
+        active_diversions = sorted(
+            self.repo.list_active_diversions(),
+            key=lambda d: d.reported_at,
+            reverse=True,
+        )
         triggering_diversion: Optional[DiversionRecord] = None
         for d in active_diversions:
             if self._trip_matches_diversion(trip, d):

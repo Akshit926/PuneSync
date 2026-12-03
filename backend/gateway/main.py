@@ -36,7 +36,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, Request, HTTPException, status
+from fastapi import FastAPI, Request, HTTPException, status, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,6 +71,7 @@ from services.diversion_ai.router import router as diversions_router  # noqa: E4
 
 # ML retrain pipeline.
 from ml.retrain import retrain_from_live_telemetry  # noqa: E402
+from ml.feedback_sink import log_trip_outcome_feedback  # noqa: E402
 
 # --------------------------------------------------------------------------- #
 # Logging
@@ -242,6 +243,10 @@ def health() -> Dict[str, Any]:
     diversions = shared_repo.list_active_diversions()
     trips = shared_repo.list_active_trips()
 
+    # ML model registry metadata.
+    choke_meta = shared_repo.get_latest_model_metadata("choke")
+    crowd_meta = shared_repo.get_latest_model_metadata("crowd")
+
     return {
         "status": "healthy",
         "version": "1.0.0",
@@ -258,6 +263,10 @@ def health() -> Dict[str, Any]:
         "ml": {
             "choke_delay_model": "loaded",
             "pmpml_crowd_model": "loaded",
+            "model_registry": {
+                "choke": choke_meta,
+                "crowd": crowd_meta,
+            },
         },
         "gemini": {
             "configured": is_gemini_configured(),
@@ -265,13 +274,15 @@ def health() -> Dict[str, Any]:
         },
         "firebase": {
             "configured": is_firebase_configured(),
-            "mode": "firestore" if is_firebase_configured() else "in-memory",
+            "mode": "firestore" if shared_repo._use_firestore else "in_memory",
+            "db_mode": "firestore" if shared_repo._use_firestore else "in_memory",
         },
         "counts": {
             "active_pods": len(pods),
             "ready_to_board_pods": sum(1 for p in pods if p.status == "ready_to_board"),
             "active_diversions": len(diversions),
             "active_trips": len(trips),
+            "uningested_feedback_count": shared_repo.get_uningested_feedback_count(),
         },
     }
 
@@ -458,6 +469,46 @@ def update_trip_location(trip_id: str, lat: float, lng: float) -> Dict[str, Any]
         "updated_at": trip.get("updated_at", datetime.now(timezone.utc).isoformat()),
         "nearby_diversions": nearby_diversions,
         "reroute_suggested": len(nearby_diversions) > 0,
+    }
+
+
+# --------------------------------------------------------------------------- #
+# Trip completion + auto-learning feedback sink
+# --------------------------------------------------------------------------- #
+
+@app.post("/api/trips/{trip_id}/complete", summary="Complete a trip and log ML feedback")
+def complete_trip(
+    trip_id: str,
+    actual_duration_mins: int,
+    background_tasks: BackgroundTasks,
+) -> Dict[str, Any]:
+    """Mark a trip as completed, record user trip for personalization, and
+    log ground-truth choke-point delay feedback into ml_feedback_logs
+    (via BackgroundTasks, non-blocking)."""
+    trip = shared_repo.complete_trip(trip_id, actual_duration_mins=actual_duration_mins)
+    if trip is None:
+        raise HTTPException(status_code=404, detail=f"Trip not found: {trip_id}")
+
+    # Record the trip in the user's learned corridor history (personalization).
+    user_id = trip.get("user_id")
+    corridor_id = trip.get("corridor_id")
+    if user_id and corridor_id:
+        shared_repo.record_user_trip(user_id, trip_id, corridor_id)
+
+    # Non-blocking: log trip outcome feedback for ML retraining.
+    background_tasks.add_task(
+        log_trip_outcome_feedback,
+        shared_repo,
+        trip,
+        actual_duration_mins,
+    )
+
+    return {
+        "trip_id": trip_id,
+        "status": "completed",
+        "actual_duration_mins": actual_duration_mins,
+        "completed_at": trip.get("completed_at"),
+        "feedback_logged": True,
     }
 
 

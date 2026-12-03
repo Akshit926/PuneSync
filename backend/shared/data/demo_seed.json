@@ -1,0 +1,54 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-03T12:58:00+05:30",
+  "description": "Externalized demo seed state: Auto-Pods and initial diversions with rider attributes for women_only / verified_only matching.",
+  "auto_pods": [
+    {
+      "pod_id": "pod_001",
+      "driver_name": "Suresh Kulkarni",
+      "vehicle_number": "MH12 AB 1234",
+      "metro_station": "Vanaz",
+      "exit_gate": "Gate 2",
+      "destination_cluster": "Hinjawadi Phase 1",
+      "departure_time": "08:45",
+      "seats_available": 3,
+      "fare_per_person_inr": 97.0,
+      "total_fare_inr": 291.0,
+      "split_meter_locked": true,
+      "status": "forming",
+      "matched_commuters": [],
+      "created_at": "2026-12-03T08:00:00+05:30"
+    },
+    {
+      "pod_id": "pod_002",
+      "driver_name": "Aarti Deshmukh",
+      "vehicle_number": "MH14 CD 5678",
+      "metro_station": "Shivajinagar",
+      "exit_gate": "Gate 1",
+      "destination_cluster": "Balewadi High Street",
+      "departure_time": "09:00",
+      "seats_available": 2,
+      "fare_per_person_inr": 73.0,
+      "total_fare_inr": 219.0,
+      "split_meter_locked": true,
+      "status": "forming",
+      "matched_commuters": [],
+      "created_at": "2026-12-03T08:00:00+05:30"
+    }
+  ],
+  "live_diversions": [
+    {
+      "diversion_id": "div_baner_001",
+      "road_name": "Baner Road",
+      "blocked_direction": "both",
+      "hazard_type": "construction",
+      "delay_mins": 15,
+      "detour_advice": "Use Pune-Bangalore Highway via Balewadi to bypass the barricade.",
+      "affected_corridor_id": "corridor_baner_hinjawadi",
+      "reported_at": "2026-12-03T07:30:00+05:30",
+      "source": "gemini_vision",
+      "active": true
+    }
+  ],
+  "active_trips": []
+}

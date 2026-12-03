@@ -1,0 +1,167 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-03T12:58:00+05:30",
+  "description": "20+ major Pune residential & IT localities mapped to accurate lat/lng coordinates for user origin/destination resolution.",
+  "localities": [
+    {
+      "name": "Kothrud Depot",
+      "lat": 18.5080,
+      "lng": 73.8320,
+      "type": "Residential",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_sinhagad_road"
+    },
+    {
+      "name": "Hinjawadi Phase 1",
+      "lat": 18.5930,
+      "lng": 73.7360,
+      "type": "IT Park",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_baner_hinjawadi"
+    },
+    {
+      "name": "Hinjawadi Phase 2",
+      "lat": 18.5980,
+      "lng": 73.7240,
+      "type": "IT Park",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_baner_hinjawadi"
+    },
+    {
+      "name": "Hinjawadi Phase 3",
+      "lat": 18.6050,
+      "lng": 73.7150,
+      "type": "IT Park",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_baner_hinjawadi"
+    },
+    {
+      "name": "Wakad",
+      "lat": 18.6000,
+      "lng": 73.7500,
+      "type": "Residential",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_pune_mumbai_bypass"
+    },
+    {
+      "name": "Balewadi High Street",
+      "lat": 18.5720,
+      "lng": 73.7810,
+      "type": "Commercial / Residential",
+      "nearest_metro_station": "Shivajinagar",
+      "nearest_choke_point": "corridor_baner_hinjawadi"
+    },
+    {
+      "name": "Baner",
+      "lat": 18.5650,
+      "lng": 73.7900,
+      "type": "Residential / Commercial",
+      "nearest_metro_station": "Shivajinagar",
+      "nearest_choke_point": "corridor_baner_hinjawadi"
+    },
+    {
+      "name": "Aundh",
+      "lat": 18.5600,
+      "lng": 73.8050,
+      "type": "Residential",
+      "nearest_metro_station": "Shivajinagar",
+      "nearest_choke_point": "corridor_ganeshkhind_road"
+    },
+    {
+      "name": "University Chowk",
+      "lat": 18.5200,
+      "lng": 73.8000,
+      "type": "Commercial",
+      "nearest_metro_station": "Civil Court",
+      "nearest_choke_point": "corridor_ganeshkhind_road"
+    },
+    {
+      "name": "Shivajinagar",
+      "lat": 18.5500,
+      "lng": 73.8560,
+      "type": "Transport Hub",
+      "nearest_metro_station": "Shivajinagar",
+      "nearest_choke_point": "corridor_ganeshkhind_road"
+    },
+    {
+      "name": "Swargate",
+      "lat": 18.5000,
+      "lng": 73.8560,
+      "type": "Transport Hub",
+      "nearest_metro_station": "Swargate",
+      "nearest_choke_point": "corridor_sinhagad_road"
+    },
+    {
+      "name": "Deccan",
+      "lat": 18.5200,
+      "lng": 73.8350,
+      "type": "Residential / Educational",
+      "nearest_metro_station": "Civil Court",
+      "nearest_choke_point": "corridor_sinhagad_road"
+    },
+    {
+      "name": "Karve Nagar",
+      "lat": 18.4800,
+      "lng": 73.8200,
+      "type": "Residential",
+      "nearest_metro_station": "Vanaz",
+      "nearest_choke_point": "corridor_sinhagad_road"
+    },
+    {
+      "name": "Viman Nagar",
+      "lat": 18.5800,
+      "lng": 73.9100,
+      "type": "Residential / Commercial",
+      "nearest_metro_station": "Ramwadi",
+      "nearest_choke_point": "corridor_kharadi_bypass"
+    },
+    {
+      "name": "Kharadi EON IT Park",
+      "lat": 18.5580,
+      "lng": 73.9320,
+      "type": "IT Park",
+      "nearest_metro_station": "Ramwadi",
+      "nearest_choke_point": "corridor_kharadi_bypass"
+    },
+    {
+      "name": "Magarpatta",
+      "lat": 18.5200,
+      "lng": 73.9200,
+      "type": "IT Park / Residential",
+      "nearest_metro_station": "Ramwadi",
+      "nearest_choke_point": "corridor_kharadi_bypass"
+    },
+    {
+      "name": "Hadapsar",
+      "lat": 18.5000,
+      "lng": 73.9300,
+      "type": "Residential / Industrial",
+      "nearest_metro_station": "Ramwadi",
+      "nearest_choke_point": "corridor_kharadi_bypass"
+    },
+    {
+      "name": "Koregaon Park",
+      "lat": 18.5300,
+      "lng": 73.8900,
+      "type": "Residential / Commercial",
+      "nearest_metro_station": "Yerawada",
+      "nearest_choke_point": "corridor_kharadi_bypass"
+    },
+    {
+      "name": "Pimpri",
+      "lat": 18.6000,
+      "lng": 73.7600,
+      "type": "Industrial / Residential",
+      "nearest_metro_station": "PCMC",
+      "nearest_choke_point": "corridor_pune_mumbai_bypass"
+    },
+    {
+      "name": "Nigdi",
+      "lat": 18.6100,
+      "lng": 73.7700,
+      "type": "Residential / Industrial",
+      "nearest_metro_station": "Nigdi",
+      "nearest_choke_point": "corridor_pune_mumbai_bypass"
+    }
+  ]
+}

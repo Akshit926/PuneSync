@@ -1,4 +1,5 @@
-"""PuneSync repository layer — dual-mode persistence (Firestore + in-memory).
+"""
+PuneSync repository layer — dual-mode persistence (Firestore + in-memory).
 
 The :class:`PuneSyncRepository` is thread-safe and works in two modes:
 
@@ -7,9 +8,10 @@ The :class:`PuneSyncRepository` is thread-safe and works in two modes:
   ``auto_pods``, ``pmpml_status``, ``live_diversions`` and ``active_trips``
   are persisted to Firestore.
 * **In-memory fallback mode** — when no credentials are available, an identical
-  in-memory state store is used, seeded from ``backend/shared/data/*.json``
-  plus two forming Auto-Pods and one active Metro Line 3 diversion on Baner
-  Road.
+  in-memory state store is used, seeded from ``backend/shared/data/demo_seed.json``.
+
+Demo seed data (pods, diversions) is now externalized in ``demo_seed.json``
+instead of being hardcoded in Python.
 
 Later stages (microservices) depend only on this class, so swapping the
 underlying storage is transparent.
@@ -27,15 +29,19 @@ from shared.schemas import (
     AutoPod,
     DiversionRecord,
     PmpmlRouteStatus,
+    UserProfile,
 )
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+DEMO_SEED_PATH = DATA_DIR / "demo_seed.json"
 
 # Collections persisted in both modes.
 COLLECTION_AUTO_PODS = "auto_pods"
 COLLECTION_PMPML_STATUS = "pmpml_status"
 COLLECTION_LIVE_DIVERSIONS = "live_diversions"
 COLLECTION_ACTIVE_TRIPS = "active_trips"
+COLLECTION_USER_PROFILES = "user_profiles"
+COLLECTION_PMPML_PULSE_HISTORY = "pmpml_pulse_history"
 
 
 def _utc_now() -> str:
@@ -44,6 +50,11 @@ def _utc_now() -> str:
 
 def _load_json(name: str) -> Any:
     with open(DATA_DIR / name, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _load_demo_seed() -> Dict[str, Any]:
+    with open(DEMO_SEED_PATH, "r", encoding="utf-8") as fh:
         return json.load(fh)
 
 
@@ -60,12 +71,16 @@ class PuneSyncRepository:
         self.feeders_data: Dict[str, Any] = {}
         self.choke_points_data: Dict[str, Any] = {}
         self.fare_matrix_data: Dict[str, Any] = {}
+        self.localities_data: Dict[str, Any] = {}
+        self.diversion_rules_data: Dict[str, Any] = {}
 
         # Live state stores.
         self.auto_pods: Dict[str, Dict[str, Any]] = {}
         self.pmpml_status: Dict[str, Dict[str, Any]] = {}
         self.live_diversions: Dict[str, Dict[str, Any]] = {}
         self.active_trips: Dict[str, Dict[str, Any]] = {}
+        self.user_profiles: Dict[str, Dict[str, Any]] = {}
+        self.pmpml_pulse_history: Dict[str, List[Dict[str, Any]]] = {}
 
         self._initialise_storage()
         self._seed_reference_data()
@@ -141,61 +156,21 @@ class PuneSyncRepository:
         self.feeders_data = _load_json("pmpml_feeders.json")
         self.choke_points_data = _load_json("choke_points.json")
         self.fare_matrix_data = _load_json("rto_fare_matrix.json")
+        self.localities_data = _load_json("pune_localities.json")
+        self.diversion_rules_data = _load_json("diversion_rules.json")
 
     def _seed_demo_state(self) -> None:
-        """Seed two forming Auto-Pods and one active Baner Road diversion."""
+        """Load demo seed state from demo_seed.json instead of hardcoded values."""
+        seed = _load_demo_seed()
         now = _utc_now()
 
-        # Auto-Pod 1: Vanaz Gate 2 -> Hinjawadi Phase 1 (forming)
-        pod1 = AutoPod(
-            pod_id="pod_001",
-            driver_name="Suresh Kulkarni",
-            vehicle_number="MH12 AB 1234",
-            metro_station="Vanaz",
-            exit_gate="Gate 2",
-            destination_cluster="Hinjawadi Phase 1",
-            departure_time="08:45",
-            seats_available=3,
-            fare_per_person_inr=97.0,
-            total_fare_inr=291.0,
-            split_meter_locked=True,
-            status="forming",
-            matched_commuters=[],
-        )
-        self._create_auto_pod_internal(pod1, now)
+        for pod_data in seed.get("auto_pods", []):
+            pod = AutoPod(**pod_data)
+            self._create_auto_pod_internal(pod, now)
 
-        # Auto-Pod 2: Shivajinagar Gate 1 -> Balewadi High Street (forming)
-        pod2 = AutoPod(
-            pod_id="pod_002",
-            driver_name="Aarti Deshmukh",
-            vehicle_number="MH14 CD 5678",
-            metro_station="Shivajinagar",
-            exit_gate="Gate 1",
-            destination_cluster="Balewadi High Street",
-            departure_time="09:00",
-            seats_available=2,
-            fare_per_person_inr=73.0,
-            total_fare_inr=219.0,
-            split_meter_locked=True,
-            status="forming",
-            matched_commuters=[],
-        )
-        self._create_auto_pod_internal(pod2, now)
-
-        # Active Metro Line 3 diversion on Baner Road
-        diversion = DiversionRecord(
-            diversion_id="div_baner_001",
-            road_name="Baner Road",
-            blocked_direction="both",
-            hazard_type="construction",
-            delay_mins=15,
-            detour_advice="Use Pune-Bangalore Highway via Balewadi to bypass the barricade.",
-            affected_corridor_id="corridor_baner_hinjawadi",
-            reported_at=now,
-            source="gemini_vision",
-            active=True,
-        )
-        self._insert_diversion_internal(diversion)
+        for div_data in seed.get("live_diversions", []):
+            diversion = DiversionRecord(**div_data)
+            self._insert_diversion_internal(diversion)
 
     # ------------------------------------------------------------------ #
     # Reference data accessors
@@ -211,6 +186,12 @@ class PuneSyncRepository:
 
     def get_fare_matrix_data(self) -> Dict[str, Any]:
         return dict(self.fare_matrix_data)
+
+    def get_localities_data(self) -> Dict[str, Any]:
+        return dict(self.localities_data)
+
+    def get_diversion_rules_data(self) -> Dict[str, Any]:
+        return dict(self.diversion_rules_data)
 
     # ------------------------------------------------------------------ #
     # Auto-Pods
@@ -343,6 +324,87 @@ class PuneSyncRepository:
     def list_active_trips(self) -> List[Dict[str, Any]]:
         return [dict(d) for d in self._col_list(COLLECTION_ACTIVE_TRIPS)]
 
+    def update_trip_location(self, trip_id: str, lat: float, lng: float) -> Optional[Dict[str, Any]]:
+        """Update the current lat/lng of an active trip."""
+        return self.update_active_trip(trip_id, {"current_lat": lat, "current_lng": lng})
+
+    # ------------------------------------------------------------------ #
+    # User profiles
+    # ------------------------------------------------------------------ #
+    def get_user_profile(self, user_id: str) -> Optional[UserProfile]:
+        data = self._doc_get(COLLECTION_USER_PROFILES, user_id)
+        if data is None:
+            return None
+        return UserProfile(**data)
+
+    def upsert_user_profile(self, profile: UserProfile) -> UserProfile:
+        self._doc_set(COLLECTION_USER_PROFILES, profile.user_id, profile.model_dump())
+        return self.get_user_profile(profile.user_id)
+
+    def record_user_trip(self, user_id: str, trip_id: str, corridor_id: str) -> None:
+        """Record a completed trip for personalization learning."""
+        profile = self.get_user_profile(user_id)
+        if profile is None:
+            return
+        learned = list(profile.learned_corridors)
+        if corridor_id not in learned:
+            learned.append(corridor_id)
+        updated = profile.model_copy(update={"learned_corridors": learned})
+        self.upsert_user_profile(updated)
+
+    # ------------------------------------------------------------------ #
+    # PMPML pulse history (time-series for Stage 5B multi-pulse consensus)
+    # ------------------------------------------------------------------ #
+    def add_pmpml_pulse(
+        self,
+        route_number: str,
+        crowd_state: str,
+        delay_mins: int,
+        reported_by: str = "rider",
+    ) -> None:
+        """Append a rider pulse to the time-series history for a route."""
+        key = self._pmpml_key(route_number, "PulseHistory")
+        entry = {
+            "route_number": route_number,
+            "crowd_state": crowd_state,
+            "delay_mins": delay_mins,
+            "reported_by": reported_by,
+            "reported_at": _utc_now(),
+        }
+        with self._lock:
+            history = self.pmpml_pulse_history.get(key, [])
+            history.append(entry)
+            # Keep only last 100 entries per route to bound memory
+            if len(history) > 100:
+                history = history[-100:]
+            self.pmpml_pulse_history[key] = history
+            if self._use_firestore:
+                self._doc_set(COLLECTION_PMPML_PULSE_HISTORY, key, {"pulses": history})
+
+    def get_recent_pmpml_pulses(
+        self,
+        route_number: str,
+        within_mins: int = 30,
+    ) -> List[Dict[str, Any]]:
+        """Return recent pulses for a route within the TTL window."""
+        from datetime import timedelta
+
+        key = self._pmpml_key(route_number, "PulseHistory")
+        history = self.pmpml_pulse_history.get(key, [])
+        now = datetime.now(timezone.utc)
+        cutoff = now - timedelta(minutes=within_mins)
+        recent: List[Dict[str, Any]] = []
+        for entry in history:
+            try:
+                reported = datetime.fromisoformat(entry["reported_at"])
+                if reported.tzinfo is None:
+                    reported = reported.replace(tzinfo=timezone.utc)
+                if reported >= cutoff:
+                    recent.append(entry)
+            except Exception:
+                continue
+        return recent
+
     # ------------------------------------------------------------------ #
     # Demo reset
     # ------------------------------------------------------------------ #
@@ -354,55 +416,19 @@ class PuneSyncRepository:
                 COLLECTION_PMPML_STATUS,
                 COLLECTION_LIVE_DIVERSIONS,
                 COLLECTION_ACTIVE_TRIPS,
+                COLLECTION_USER_PROFILES,
+                COLLECTION_PMPML_PULSE_HISTORY,
             ):
                 self._col_clear(collection)
             # Re-seed live demo state without reloading reference data.
             now = _utc_now()
 
-            pod1 = AutoPod(
-                pod_id="pod_001",
-                driver_name="Suresh Kulkarni",
-                vehicle_number="MH12 AB 1234",
-                metro_station="Vanaz",
-                exit_gate="Gate 2",
-                destination_cluster="Hinjawadi Phase 1",
-                departure_time="08:45",
-                seats_available=3,
-                fare_per_person_inr=97.0,
-                total_fare_inr=291.0,
-                split_meter_locked=True,
-                status="forming",
-                matched_commuters=[],
-            )
-            self._create_auto_pod_internal(pod1, now)
+            seed = _load_demo_seed()
 
-            pod2 = AutoPod(
-                pod_id="pod_002",
-                driver_name="Aarti Deshmukh",
-                vehicle_number="MH14 CD 5678",
-                metro_station="Shivajinagar",
-                exit_gate="Gate 1",
-                destination_cluster="Balewadi High Street",
-                departure_time="09:00",
-                seats_available=2,
-                fare_per_person_inr=73.0,
-                total_fare_inr=219.0,
-                split_meter_locked=True,
-                status="forming",
-                matched_commuters=[],
-            )
-            self._create_auto_pod_internal(pod2, now)
+            for pod_data in seed.get("auto_pods", []):
+                pod = AutoPod(**pod_data)
+                self._create_auto_pod_internal(pod, now)
 
-            diversion = DiversionRecord(
-                diversion_id="div_baner_001",
-                road_name="Baner Road",
-                blocked_direction="both",
-                hazard_type="construction",
-                delay_mins=15,
-                detour_advice="Use Pune-Bangalore Highway via Balewadi to bypass the barricade.",
-                affected_corridor_id="corridor_baner_hinjawadi",
-                reported_at=now,
-                source="gemini_vision",
-                active=True,
-            )
-            self._insert_diversion_internal(diversion)
+            for div_data in seed.get("live_diversions", []):
+                diversion = DiversionRecord(**div_data)
+                self._insert_diversion_internal(diversion)

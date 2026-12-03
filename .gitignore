@@ -141,6 +141,9 @@ instance/
 # Sphinx documentation
 docs/_build/
 
+# Documentation folder
+/docs/
+
 # PyBuilder
 target/
 

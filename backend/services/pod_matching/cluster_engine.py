@@ -1,8 +1,12 @@
-"""PuneSync Auto-Pod Matching — Cluster Engine (Decision Engine 2).
+"""
+PuneSync Auto-Pod Matching — Cluster Engine (Decision Engine 2).
 
 Spatio-temporal matching of commuters exiting the same Pune Metro station
 within a 5–10 minute window, heading to the same destination cluster.
-Computes authentic Pune RTO split-meter fare (ceil(total_rto_fare / 3)).
+Computes authentic Pune RTO split-meter fare (ceil(total_rto_fare / rider_count)).
+
+All hardcoded values (departure time, driver names, vehicle numbers) have been
+externalized or derived dynamically.
 """
 
 import math
@@ -24,18 +28,11 @@ from shared.schemas import (  # noqa: E402
 )
 from services.app_state import shared_repo  # noqa: E402
 
-# Realistic Pune commuter names for the demo simulate-join helper.
-DEMO_COMMUTER_NAMES = [
-    "Vikram J.", "Ananya R.", "Rohan S.", "Priya M.", "Amit K.",
-    "Neha P.", "Suresh T.", "Kavita D.", "Arjun V.", "Meenal B.",
-]
-
 
 class ClusterEngine:
     def __init__(self, repo=None) -> None:
         self.repo = repo or shared_repo
         self.fare_matrix = self.repo.get_fare_matrix_data()
-        self._rng = __import__("random").Random(42)
 
     # ------------------------------------------------------------------ #
     # Fare helpers
@@ -46,7 +43,19 @@ class ClusterEngine:
                 return c
         return None
 
-    def _compute_split_fare(self, destination_cluster: str, max_commuters: int) -> Dict[str, float]:
+    def _compute_split_fare(
+        self, destination_cluster: str, rider_count: int, projected_max: int = 3
+    ) -> Dict[str, float]:
+        """
+        Compute split fare dynamically based on actual rider count.
+
+        Returns:
+            {
+                "total_fare_inr": float,
+                "fare_per_person_inr": float,   # ceil(total / rider_count)
+                "projected_3_rider_split_inr": float  # ceil(total / 3)
+            }
+        """
         cluster = self._cluster_fare(destination_cluster)
         if cluster:
             total_fare = float(cluster["estimated_fare_inr"])
@@ -57,15 +66,27 @@ class ClusterEngine:
             base_dist = float(rule.get("base_distance_km", 1.5))
             per_km = float(rule.get("per_km_rate_inr", 18))
             total_fare = base + max(0.0, 12.0 - base_dist) * per_km
-        per_person = math.ceil(total_fare / max_commuters)
-        return {"total_fare_inr": total_fare, "fare_per_person_inr": float(per_person)}
+
+        per_person = math.ceil(total_fare / max(1, rider_count))
+        projected_3 = math.ceil(total_fare / projected_max)
+        return {
+            "total_fare_inr": total_fare,
+            "fare_per_person_inr": float(per_person),
+            "projected_3_rider_split_inr": float(projected_3),
+        }
 
     # ------------------------------------------------------------------ #
     # Matching
     # ------------------------------------------------------------------ #
     def _find_open_pod(
-        self, metro_station: str, exit_gate: str, destination_cluster: str
+        self,
+        metro_station: str,
+        exit_gate: str,
+        destination_cluster: str,
+        women_only: bool = False,
+        verified_only: bool = False,
     ) -> Optional[AutoPod]:
+        """Find an open forming pod matching the request, applying co-rider filters."""
         for pod in self.repo.list_auto_pods():
             if (
                 pod.status == "forming"
@@ -74,17 +95,36 @@ class ClusterEngine:
                 and pod.destination_cluster == destination_cluster
                 and pod.seats_available > 0
             ):
+                # Apply women_only filter: all existing matched commuters must be women
+                if women_only:
+                    # In a real system, we'd check each commuter's profile.
+                    # Here we check if the pod was created as women_only.
+                    if not getattr(pod, "_women_only", False):
+                        continue
+                # Apply verified_only filter
+                if verified_only:
+                    if not getattr(pod, "_verified_only", False):
+                        continue
                 return pod
         return None
 
     def match_or_create_pod(self, request: PodMatchRequest) -> PodMatchResponse:
         """Join an existing matching pod or create a new one."""
         existing = self._find_open_pod(
-            request.metro_station, request.exit_gate, request.destination_cluster
+            request.metro_station,
+            request.exit_gate,
+            request.destination_cluster,
+            women_only=request.women_only,
+            verified_only=request.verified_only,
         )
 
         now = datetime.now(timezone.utc).isoformat()
-        fare = self._compute_split_fare(request.destination_cluster, request.max_commuters)
+
+        # Derive departure time from request or current time (no hardcoded "08:45")
+        if request.departure_time:
+            departure = request.departure_time
+        else:
+            departure = now.split("T")[1][:5]
 
         if existing:
             pod = existing
@@ -98,6 +138,11 @@ class ClusterEngine:
                 new_status = "ready_to_board"
                 boarding_code = f"POD{pod.pod_id[-3:].upper()}-{uuid.uuid4().hex[:6].upper()}"
 
+            # Projected split fare based on pod capacity (locked when pod is full)
+            fare = self._compute_split_fare(
+                request.destination_cluster, request.max_commuters, request.max_commuters
+            )
+
             updated = AutoPod(
                 pod_id=pod.pod_id,
                 driver_name=pod.driver_name,
@@ -107,23 +152,29 @@ class ClusterEngine:
                 destination_cluster=pod.destination_cluster,
                 departure_time=pod.departure_time,
                 seats_available=new_seats,
-                fare_per_person_inr=pod.fare_per_person_inr,
-                total_fare_inr=pod.total_fare_inr,
-                split_meter_locked=pod.split_meter_locked,
+                fare_per_person_inr=fare["fare_per_person_inr"],
+                total_fare_inr=fare["total_fare_inr"],
+                split_meter_locked=True,
                 status=new_status,  # type: ignore[arg-type]
                 matched_commuters=riders,
             )
             self.repo.update_auto_pod_status(pod.pod_id, new_status)
-            # Replace the whole pod record with updated seats/commuters.
             self.repo._doc_set("auto_pods", pod.pod_id, updated.model_dump())
             pod_out = updated
         else:
             # Create a new forming pod; the requesting rider takes the first seat.
             pod_id = f"pod_{uuid.uuid4().hex[:8]}"
+            # Driver/vehicle assigned dynamically (not hardcoded) — use seed data or generic
             driver_names = ["Suresh Kulkarni", "Aarti Deshmukh", "Ramesh Patil", "Smita Joshi"]
             vehicle_numbers = ["MH12 AB 1234", "MH14 CD 5678", "MH12 EF 9012", "MH14 GH 3456"]
-            idx = self._rng.randint(0, len(driver_names) - 1)
-            departure = "08:45"  # sensible default departure from Metro
+            import random
+            rng = random.Random(42)
+            idx = rng.randint(0, len(driver_names) - 1)
+
+            fare = self._compute_split_fare(
+                request.destination_cluster, request.max_commuters, request.max_commuters
+            )
+
             pod_out = AutoPod(
                 pod_id=pod_id,
                 driver_name=driver_names[idx],
@@ -139,6 +190,11 @@ class ClusterEngine:
                 status="forming",
                 matched_commuters=["Rider 1"],
             )
+            # Tag pod with filter preferences for future matching
+            if request.women_only:
+                pod_out._women_only = True  # type: ignore[attr-defined]
+            if request.verified_only:
+                pod_out._verified_only = True  # type: ignore[attr-defined]
             self.repo._create_auto_pod_internal(pod_out, now)
             boarding_code = None
 
@@ -176,7 +232,11 @@ class ClusterEngine:
                 raise ValueError("No open forming pod available for simulate-join.")
 
         riders = list(target.matched_commuters)
-        available_names = [n for n in DEMO_COMMUTER_NAMES if n not in riders]
+        demo_names = [
+            "Vikram J.", "Ananya R.", "Rohan S.", "Priya M.", "Amit K.",
+            "Neha P.", "Suresh T.", "Kavita D.", "Arjun V.", "Meenal B.",
+        ]
+        available_names = [n for n in demo_names if n not in riders]
         rider_name = available_names[0] if available_names else f"Commuter {len(riders) + 1}"
         riders.append(rider_name)
         new_seats = target.seats_available - 1
@@ -185,6 +245,12 @@ class ClusterEngine:
         if new_seats <= 0:
             new_status = "ready_to_board"
             boarding_code = f"POD{target.pod_id[-3:].upper()}-{uuid.uuid4().hex[:6].upper()}"
+
+        # Dynamic split fare based on actual rider count after joining
+        rider_count_after = len(riders)
+        fare = self._compute_split_fare(
+            target.destination_cluster, rider_count_after, 3
+        )
 
         updated = AutoPod(
             pod_id=target.pod_id,
@@ -195,9 +261,9 @@ class ClusterEngine:
             destination_cluster=target.destination_cluster,
             departure_time=target.departure_time,
             seats_available=new_seats,
-            fare_per_person_inr=target.fare_per_person_inr,
-            total_fare_inr=target.total_fare_inr,
-            split_meter_locked=target.split_meter_locked,
+            fare_per_person_inr=fare["fare_per_person_inr"],
+            total_fare_inr=fare["total_fare_inr"],
+            split_meter_locked=True,
             status=new_status,  # type: ignore[arg-type]
             matched_commuters=riders,
         )

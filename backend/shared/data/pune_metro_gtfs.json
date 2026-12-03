@@ -1,8 +1,151 @@
 {
   "network": "Pune Metro",
   "city": "Pune, Maharashtra, India",
-  "generated_at": "2026-12-02T20:15:00+05:30",
+  "generated_at": "2026-12-03T12:58:00+05:30",
+  "description": "Full 30-station Pune Metro network: Purple Line (PCMC to Swargate) and Aqua Line (Vanaz to Ramwadi) with Civil Court Interchange.",
   "lines": [
+    {
+      "line_id": "purple",
+      "line_name": "Purple Line",
+      "route": "PCMC to Swargate",
+      "color": "#7B1FA2",
+      "inter_station_travel_time_mins": 2,
+      "peak_headway_mins": 6,
+      "off_peak_headway_mins": 10,
+      "base_fare_inr": 10,
+      "max_fare_inr": 35,
+      "stations": [
+        {
+          "station_id": "PMC",
+          "name": "PCMC",
+          "lat": 18.6300,
+          "lng": 73.7900,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "TAT",
+          "name": "Sant Tukaram Nagar",
+          "lat": 18.6200,
+          "lng": 73.7950,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "BOS",
+          "name": "Bhosari",
+          "lat": 18.6000,
+          "lng": 73.7600,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "KAS",
+          "name": "Kasarwadi",
+          "lat": 18.6050,
+          "lng": 73.7750,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "PHU",
+          "name": "Phugewadi",
+          "lat": 18.6000,
+          "lng": 73.7800,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "DAP",
+          "name": "Dapodi",
+          "lat": 18.5950,
+          "lng": 73.7850,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "BOP",
+          "name": "Bopodi",
+          "lat": 18.5900,
+          "lng": 73.7900,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "KHD",
+          "name": "Khadki",
+          "lat": 18.5850,
+          "lng": 73.8000,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "RGH",
+          "name": "Range Hills",
+          "lat": 18.5800,
+          "lng": 73.8050,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 1,
+          "interchange": false
+        },
+        {
+          "station_id": "SJN",
+          "name": "Shivajinagar",
+          "lat": 18.5500,
+          "lng": 73.8560,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": true,
+          "interchange_with": "aqua"
+        },
+        {
+          "station_id": "CCL",
+          "name": "Civil Court",
+          "lat": 18.5480,
+          "lng": 73.8095,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 1,
+          "interchange": true,
+          "interchange_with": "aqua",
+          "transfer_mins": 4
+        },
+        {
+          "station_id": "BUD",
+          "name": "Budhwar Peth",
+          "lat": 18.5400,
+          "lng": 73.8150,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "MND",
+          "name": "Mandai",
+          "lat": 18.5560,
+          "lng": 73.8135,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "SWG",
+          "name": "Swargate",
+          "lat": 18.5000,
+          "lng": 73.8560,
+          "exit_gates": ["Gate 1", "Gate 2"],
+          "fare_zone": 2,
+          "interchange": false
+        }
+      ]
+    },
     {
       "line_id": "aqua",
       "line_name": "Aqua Line",
@@ -60,11 +203,11 @@
           "interchange": false
         },
         {
-          "station_id": "DEC",
-          "name": "Deccan Corner",
+          "station_id": "DEG",
+          "name": "Deccan Gymkhana",
           "lat": 18.5360,
           "lng": 73.8035,
-          "exit_gates": ["Gate 1", "Gate 2"],
+          "exit_gates": ["Gate 1"],
           "fare_zone": 1,
           "interchange": false
         },
@@ -78,7 +221,7 @@
           "interchange": false
         },
         {
-          "station_id": "PMC",
+          "station_id": "PMCA",
           "name": "PMC Bhavan",
           "lat": 18.5440,
           "lng": 73.8075,
@@ -94,7 +237,8 @@
           "exit_gates": ["Gate 1", "Gate 2"],
           "fare_zone": 1,
           "interchange": true,
-          "interchange_with": "purple"
+          "interchange_with": "purple",
+          "transfer_mins": 4
         },
         {
           "station_id": "MNP",
@@ -106,29 +250,46 @@
           "interchange": false
         },
         {
-          "station_id": "MND",
-          "name": "Mandai",
-          "lat": 18.5560,
-          "lng": 73.8135,
-          "exit_gates": ["Gate 1", "Gate 2"],
+          "station_id": "PRS",
+          "name": "Pune Railway Station",
+          "lat": 18.5300,
+          "lng": 73.8700,
+          "exit_gates": ["Gate 1"],
           "fare_zone": 2,
           "interchange": false
         },
         {
-          "station_id": "SJN",
-          "name": "Shivajinagar",
-          "lat": 18.5500,
-          "lng": 73.8560,
+          "station_id": "RHC",
+          "name": "Ruby Hall Clinic",
+          "lat": 18.5350,
+          "lng": 73.8750,
           "exit_gates": ["Gate 1"],
           "fare_zone": 2,
-          "interchange": true,
-          "interchange_with": "purple"
+          "interchange": false
+        },
+        {
+          "station_id": "BGD",
+          "name": "Bund Garden",
+          "lat": 18.5400,
+          "lng": 73.8800,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": false
         },
         {
           "station_id": "YRD",
-          "name": "Yerwada",
+          "name": "Yerawada",
           "lat": 18.5550,
           "lng": 73.8800,
+          "exit_gates": ["Gate 1"],
+          "fare_zone": 2,
+          "interchange": false
+        },
+        {
+          "station_id": "KLN",
+          "name": "Kalyani Nagar",
+          "lat": 18.5600,
+          "lng": 73.8900,
           "exit_gates": ["Gate 1"],
           "fare_zone": 2,
           "interchange": false
@@ -139,83 +300,6 @@
           "lat": 18.5650,
           "lng": 73.9100,
           "exit_gates": ["Gate 1", "Gate 2", "Gate 3"],
-          "fare_zone": 2,
-          "interchange": false
-        }
-      ]
-    },
-    {
-      "line_id": "purple",
-      "line_name": "Purple Line",
-      "route": "PCMC to Swargate",
-      "color": "#7B1FA2",
-      "inter_station_travel_time_mins": 2,
-      "peak_headway_mins": 6,
-      "off_peak_headway_mins": 10,
-      "base_fare_inr": 10,
-      "max_fare_inr": 35,
-      "stations": [
-        {
-          "station_id": "PMC",
-          "name": "PCMC",
-          "lat": 18.6300,
-          "lng": 73.7900,
-          "exit_gates": ["Gate 1"],
-          "fare_zone": 1,
-          "interchange": false
-        },
-        {
-          "station_id": "TAT",
-          "name": "Tathawade",
-          "lat": 18.6200,
-          "lng": 73.7800,
-          "exit_gates": ["Gate 1"],
-          "fare_zone": 1,
-          "interchange": false
-        },
-        {
-          "station_id": "NGD",
-          "name": "Nigdi",
-          "lat": 18.6100,
-          "lng": 73.7700,
-          "exit_gates": ["Gate 1", "Gate 2"],
-          "fare_zone": 1,
-          "interchange": false
-        },
-        {
-          "station_id": "BOS",
-          "name": "Bhosari",
-          "lat": 18.6000,
-          "lng": 73.7600,
-          "exit_gates": ["Gate 1"],
-          "fare_zone": 1,
-          "interchange": false
-        },
-        {
-          "station_id": "DEC",
-          "name": "Deccan Corner",
-          "lat": 18.5360,
-          "lng": 73.8035,
-          "exit_gates": ["Gate 1", "Gate 2"],
-          "fare_zone": 1,
-          "interchange": false
-        },
-        {
-          "station_id": "CCL",
-          "name": "Civil Court",
-          "lat": 18.5480,
-          "lng": 73.8095,
-          "exit_gates": ["Gate 1", "Gate 2"],
-          "fare_zone": 1,
-          "interchange": true,
-          "interchange_with": "aqua"
-        },
-        {
-          "station_id": "SWG",
-          "name": "Swargate",
-          "lat": 18.5000,
-          "lng": 73.8560,
-          "exit_gates": ["Gate 1", "Gate 2"],
           "fare_zone": 2,
           "interchange": false
         }

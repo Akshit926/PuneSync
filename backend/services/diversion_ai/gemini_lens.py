@@ -1,4 +1,5 @@
-"""PuneSync Diversion AI — Gemini 2.5 Flash Multimodal Lens (Perception Engine 3).
+"""
+PuneSync Diversion AI — Gemini 2.5 Flash Multimodal Lens (Perception Engine 3).
 
 Parses commuter-submitted barricade/waterlogging photos and/or Marathi, Hindi,
 or English notes into structured :class:`~shared.schemas.DiversionGeminiSchema`
@@ -8,8 +9,15 @@ Primary mode (Gemini 2.5 Flash): used when ``GEMINI_API_KEY`` is set and
 ``google.genai`` is importable (Docker / Cloud Run).
 Fallback mode (offline / local sandbox): deterministic keyword parser that
 recognizes Marathi / Hindi / English hazard terms.
+
+All rule data (road→corridor map, hazard keywords, delays, detour advice) is
+loaded dynamically from ``backend/shared/data/diversion_rules.json`` instead of
+hardcoded Python dicts. Corridor resolution also uses spatial proximity to
+``choke_points.json`` when keywords aren't explicit.
 """
 
+import json
+import math
 import os
 import re
 import sys
@@ -26,92 +34,144 @@ from shared.repository import PuneSyncRepository  # noqa: E402
 from shared.schemas import DiversionGeminiSchema, DiversionRecord  # noqa: E402
 from services.app_state import shared_repo  # noqa: E402
 
+DATA_DIR = os.path.join(BACKEND_DIR, "shared", "data")
+DIVERSION_RULES_PATH = os.path.join(DATA_DIR, "diversion_rules.json")
+CHOKES_PATH = os.path.join(DATA_DIR, "choke_points.json")
+
+EARTH_RADIUS_KM = 6371.0
+
+
+def haversine_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    lat1_r, lng1_r = math.radians(lat1), math.radians(lng1)
+    lat2_r, lng2_r = math.radians(lat2), math.radians(lng2)
+    dlat = lat2_r - lat1_r
+    dlng = lng2_r - lng1_r
+    a = (
+        math.sin(dlat / 2) ** 2
+        + math.cos(lat1_r) * math.cos(lat2_r) * math.sin(dlng / 2) ** 2
+    )
+    c = 2 * math.asin(math.sqrt(a))
+    return EARTH_RADIUS_KM * c
+
+
+def _load_diversion_rules() -> Dict[str, Any]:
+    with open(DIVERSION_RULES_PATH, "r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def _load_choke_points() -> List[Dict[str, Any]]:
+    with open(CHOKES_PATH, "r", encoding="utf-8") as fh:
+        return json.load(fh)["choke_points"]
+
+
 # --------------------------------------------------------------------------- #
-# Road -> corridor mapping for the fallback parser
+# Dynamic rule loading (replaces hardcoded dicts)
 # --------------------------------------------------------------------------- #
-ROAD_CORRIDOR_MAP: List[Dict[str, Any]] = [
-    {
-        "keywords": ["baner", "hinjawadi", "balewadi"],
-        "corridor_id": "corridor_baner_hinjawadi",
-        "road_name": "Baner Road",
-    },
-    {
-        "keywords": ["university", "ganeshkhind", "sppu", "sp pune", "savitribai"],
-        "corridor_id": "corridor_ganeshkhind_road",
-        "road_name": "Savitribai Phule Pune University Chowk",
-    },
-    {
-        "keywords": ["kharadi", "mundhwa"],
-        "corridor_id": "corridor_kharadi_bypass",
-        "road_name": "Mundhwa Chowk & Kharadi Bypass",
-    },
-    {
-        "keywords": ["wakad", "bhumkar"],
-        "corridor_id": "corridor_pune_mumbai_bypass",
-        "road_name": "Bhumkar Chowk & Wakad Flyover",
-    },
-    {
-        "keywords": ["sinhagad", "rajaram"],
-        "corridor_id": "corridor_sinhagad_road",
-        "road_name": "Sinhagad Road Rajaram Bridge",
-    },
-]
-
-HAZARD_KEYWORDS: Dict[str, List[str]] = {
-    "waterlogging": ["pani", "water", "flood", "waterlogging", "jalabar", "dub"],
-    "barricade": ["band", "blocked", "barricade", "rasta band", "road closed", "band aahe"],
-    "accident": ["accident", "ghatna", "crash", "collision"],
-    "protest": ["protest", "aandolan", "dharn", "chakka jam"],
-    "construction": ["construction", "nirman", "kamamule", "repair", "digging"],
-}
-
-HAZARD_DELAY: Dict[str, int] = {
-    "waterlogging": 20,
-    "barricade": 15,
-    "accident": 30,
-    "protest": 25,
-    "construction": 15,
-    "other": 10,
-}
-
-DETOUR_ADVICE: Dict[str, str] = {
-    "corridor_baner_hinjawadi": "Use Pune-Bangalore Highway via Balewadi to bypass the blockage.",
-    "corridor_ganeshkhind_road": "Use Pune University Road / Ganeshkhind alternate via Deccan Gymkhana.",
-    "corridor_kharadi_bypass": "Use Nagar Road / EON bypass route to avoid Kharadi Bypass blockage.",
-    "corridor_pune_mumbai_bypass": "Use Baner Road / Pune-Mumbai Highway service road as alternate.",
-    "corridor_sinhagad_road": "Use Karve Road / Kothrud route to bypass Sinhagad Road blockage.",
-}
+def _get_road_corridor_map() -> List[Dict[str, Any]]:
+    return _load_diversion_rules().get("road_corridor_map", [])
 
 
-def _fallback_parse(note: str, corridor_id: Optional[str]) -> DiversionGeminiSchema:
+def _get_hazard_keywords() -> Dict[str, List[str]]:
+    return _load_diversion_rules().get("hazard_keywords", {})
+
+
+def _get_hazard_delay() -> Dict[str, int]:
+    return _load_diversion_rules().get("hazard_delay", {})
+
+
+def _get_detour_advice() -> Dict[str, str]:
+    return _load_diversion_rules().get("detour_advice", {})
+
+
+# --------------------------------------------------------------------------- #
+# Spatial corridor resolution
+# --------------------------------------------------------------------------- #
+def _resolve_corridor_spatially(lat: Optional[float], lng: Optional[float]) -> Optional[str]:
+    """Resolve affected_corridor_id from (lat, lng) proximity to choke_points.json."""
+    if lat is None or lng is None:
+        return None
+    chokes = _load_choke_points()
+    nearest = None
+    nearest_dist = float("inf")
+    for cp in chokes:
+        d = haversine_km(lat, lng, cp["lat"], cp["lng"])
+        if d < nearest_dist:
+            nearest_dist = d
+            nearest = cp["corridor_id"]
+    # Only trust spatial resolution within 5 km
+    if nearest and nearest_dist <= 5.0:
+        return nearest
+    return None
+
+
+# --------------------------------------------------------------------------- #
+# Direction inference from report text
+# --------------------------------------------------------------------------- #
+def _infer_blocked_direction(text: str) -> str:
+    """Infer blocked_direction from report text. Defaults to 'unknown', never hardcoded 'both'."""
+    t = text.lower()
+    inbound_kws = ["inbound", "towards", "to", "up", "uphill"]
+    outbound_kws = ["outbound", "away", "from", "down", "downhill"]
+    has_inbound = any(k in t for k in inbound_kws)
+    has_outbound = any(k in t for k in outbound_kws)
+    if has_inbound and has_outbound:
+        return "both"
+    if has_inbound:
+        return "inbound"
+    if has_outbound:
+        return "outbound"
+    return "unknown"
+
+
+# --------------------------------------------------------------------------- #
+# Fallback parser
+# --------------------------------------------------------------------------- #
+def _fallback_parse(
+    note: str,
+    corridor_id: Optional[str],
+    lat: Optional[float],
+    lng: Optional[float],
+) -> DiversionGeminiSchema:
     """Deterministic keyword-based parser for Marathi / Hindi / English notes."""
     text = (note or "").lower()
 
-    # Detect road / corridor.
-    matched = None
-    for entry in ROAD_CORRIDOR_MAP:
+    # Detect road / corridor from keywords.
+    matched_entry = None
+    for entry in _get_road_corridor_map():
         if any(k in text for k in entry["keywords"]):
-            matched = entry
+            matched_entry = entry
             break
-    if not matched:
-        matched = ROAD_CORRIDOR_MAP[0]  # default to Baner
 
-    road_name = matched["road_name"]
-    resolved_corridor = corridor_id or matched["corridor_id"]
+    # Spatial fallback: resolve from lat/lng proximity to choke points.
+    if not matched_entry and lat is not None and lng is not None:
+        spatial_corridor = _resolve_corridor_spatially(lat, lng)
+        if spatial_corridor:
+            # Find the entry matching this corridor
+            for entry in _get_road_corridor_map():
+                if entry["corridor_id"] == spatial_corridor:
+                    matched_entry = entry
+                    break
+
+    if not matched_entry:
+        matched_entry = _get_road_corridor_map()[0] if _get_road_corridor_map() else None
+
+    road_name = matched_entry["road_name"] if matched_entry else "Unknown Road"
+    resolved_corridor = corridor_id or (matched_entry["corridor_id"] if matched_entry else "corridor_unknown")
 
     # Detect hazard type.
     hazard_type = "other"
-    for htype, kws in HAZARD_KEYWORDS.items():
+    for htype, kws in _get_hazard_keywords().items():
         if any(k in text for k in kws):
             hazard_type = htype
             break
 
-    delay_mins = HAZARD_DELAY[hazard_type]
-    detour = DETOUR_ADVICE.get(resolved_corridor, "Follow traffic police directions.")
+    delay_mins = _get_hazard_delay().get(hazard_type, 10)
+    detour = _get_detour_advice().get(resolved_corridor, "Follow traffic police directions.")
+    blocked_direction = _infer_blocked_direction(text)
 
     return DiversionGeminiSchema(
         road_name=road_name,
-        blocked_direction="both",
+        blocked_direction=blocked_direction,
         hazard_type=hazard_type,  # type: ignore[arg-type]
         delay_mins=delay_mins,
         detour_advice=detour,
@@ -119,6 +179,9 @@ def _fallback_parse(note: str, corridor_id: Optional[str]) -> DiversionGeminiSch
     )
 
 
+# --------------------------------------------------------------------------- #
+# Gemini attempt
+# --------------------------------------------------------------------------- #
 def _try_gemini(
     note: str, image_bytes: Optional[bytes]
 ) -> Optional[DiversionGeminiSchema]:
@@ -148,14 +211,17 @@ def _try_gemini(
             config=config,
         )
         text = getattr(resp, "text", "") or "{}"
-        import json
+        import json as _json
 
-        data = json.loads(text)
+        data = _json.loads(text)
         return DiversionGeminiSchema(**data)
     except Exception:
         return None
 
 
+# --------------------------------------------------------------------------- #
+# GeminiLens
+# --------------------------------------------------------------------------- #
 class GeminiLens:
     def __init__(self, repo=None) -> None:
         self.repo = repo or shared_repo
@@ -175,7 +241,7 @@ class GeminiLens:
         """
         schema = _try_gemini(note, image_bytes)
         if schema is None:
-            schema = _fallback_parse(note, corridor_id)
+            schema = _fallback_parse(note, corridor_id, lat, lng)
         return schema
 
     def report_diversion(

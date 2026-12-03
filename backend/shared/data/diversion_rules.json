@@ -1,0 +1,54 @@
+{
+  "city": "Pune, Maharashtra, India",
+  "generated_at": "2026-12-03T12:58:00+05:30",
+  "description": "Externalized diversion rules: road-to-corridor mapping, hazard keywords (Marathi/Hindi/English), static delay values, and detour advice.",
+  "road_corridor_map": [
+    {
+      "keywords": ["baner", "hinjawadi", "balewadi"],
+      "corridor_id": "corridor_baner_hinjawadi",
+      "road_name": "Baner Road"
+    },
+    {
+      "keywords": ["university", "ganeshkhind", "sppu", "sp pune", "savitribai"],
+      "corridor_id": "corridor_ganeshkhind_road",
+      "road_name": "Savitribai Phule Pune University Chowk"
+    },
+    {
+      "keywords": ["kharadi", "mundhwa"],
+      "corridor_id": "corridor_kharadi_bypass",
+      "road_name": "Mundhwa Chowk & Kharadi Bypass"
+    },
+    {
+      "keywords": ["wakad", "bhumkar"],
+      "corridor_id": "corridor_pune_mumbai_bypass",
+      "road_name": "Bhumkar Chowk & Wakad Flyover"
+    },
+    {
+      "keywords": ["sinhagad", "rajaram"],
+      "corridor_id": "corridor_sinhagad_road",
+      "road_name": "Sinhagad Road Rajaram Bridge"
+    }
+  ],
+  "hazard_keywords": {
+    "waterlogging": ["pani", "water", "flood", "waterlogging", "jalabar", "dub"],
+    "barricade": ["band", "blocked", "barricade", "rasta band", "road closed", "band aahe"],
+    "accident": ["accident", "ghatna", "crash", "collision"],
+    "protest": ["protest", "aandolan", "dharn", "chakka jam"],
+    "construction": ["construction", "nirman", "kamamule", "repair", "digging"]
+  },
+  "hazard_delay": {
+    "waterlogging": 20,
+    "barricade": 15,
+    "accident": 30,
+    "protest": 25,
+    "construction": 15,
+    "other": 10
+  },
+  "detour_advice": {
+    "corridor_baner_hinjawadi": "Use Pune-Bangalore Highway via Balewadi to bypass the blockage.",
+    "corridor_ganeshkhind_road": "Use Pune University Road / Ganeshkhind alternate via Deccan Gymkhana.",
+    "corridor_kharadi_bypass": "Use Nagar Road / EON bypass route to avoid Kharadi Bypass blockage.",
+    "corridor_pune_mumbai_bypass": "Use Baner Road / Pune-Mumbai Highway service road as alternate.",
+    "corridor_sinhagad_road": "Use Karve Road / Kothrud route to bypass Sinhagad Road blockage."
+  }
+}

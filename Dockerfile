@@ -8,8 +8,8 @@ FROM node:20-alpine AS frontend
 WORKDIR /app/frontend
 
 # Install frontend dependencies
-COPY frontend/package.json frontend/bun.lock* ./
-RUN npm install
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm install --legacy-peer-deps
 
 # Copy frontend source
 COPY frontend/ .
@@ -48,6 +48,10 @@ RUN python backend/ml/train_models.py
 # Port for Cloud Run
 ENV PORT=8080
 ENV ENV=production
+
+# Health check for Cloud Run
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:${PORT:-8080}/api/health || exit 1
 
 # Start the FastAPI gateway (serves API + static frontend)
 CMD exec uvicorn backend.gateway.main:app --host 0.0.0.0 --port ${PORT:-8080}

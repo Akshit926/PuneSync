@@ -232,6 +232,15 @@ if os.path.isdir(STATIC_DIR):
             return FileResponse(index)
         return {"message": "PuneSync Execution Engine API", "docs": "/docs"}
 
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def spa_catch_all(full_path: str):
+        if full_path.startswith("api/"):
+            raise HTTPException(status_code=404)
+        index = os.path.join(STATIC_DIR, "index.html")
+        if os.path.isfile(index):
+            return FileResponse(index)
+        return {"message": "PuneSync Execution Engine API", "docs": "/docs"}
+
 
 # --------------------------------------------------------------------------- #
 # Gateway endpoints

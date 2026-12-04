@@ -1,6 +1,22 @@
 # PuneSync — Action-First Urban Mobility Execution Engine
 
-**Pune, Maharashtra, India** | Mobile-responsive React + Vite + Tailwind PWA | Modular microservice Python FastAPI backend on Google Cloud Run
+[![Live on Google Cloud Run](https://img.shields.io/badge/LIVE_DEMO-Google_Cloud_Run-0F9D58?style=for-the-badge&logo=googlecloud&logoColor=white)](https://punesync-824835944544.asia-south1.run.app)
+[![Health Check](https://img.shields.io/badge/API_Health-200_OK-219EBC?style=for-the-badge)](https://punesync-824835944544.asia-south1.run.app/api/health)
+[![Swagger Docs](https://img.shields.io/badge/API_Docs-FastAPI_Swagger-023047?style=for-the-badge&logo=fastapi&logoColor=white)](https://punesync-824835944544.asia-south1.run.app/docs)
+
+> [!IMPORTANT]
+> ### 🚀 LIVE DEPLOYMENT FOR JUDGES
+>
+> **Try the live interactive app now:**
+> 👉 **[https://punesync-824835944544.asia-south1.run.app](https://punesync-824835944544.asia-south1.run.app)**
+>
+> | Resource | Live URL |
+> |---|---|
+> | 🌐 **Live Web App (PWA + Google Maps)** | **[https://punesync-824835944544.asia-south1.run.app](https://punesync-824835944544.asia-south1.run.app)** |
+> | 🩺 **Live Backend Health & ML Status** | [https://punesync-824835944544.asia-south1.run.app/api/health](https://punesync-824835944544.asia-south1.run.app/api/health) |
+> | 📚 **Interactive API Docs (Swagger UI)** | [https://punesync-824835944544.asia-south1.run.app/docs](https://punesync-824835944544.asia-south1.run.app/docs) |
+
+**Pune, Maharashtra, India** | Mobile-responsive React + Vite + Tailwind PWA | Modular microservice Python FastAPI backend on Google Cloud Run (`asia-south1`)
 
 ---
 

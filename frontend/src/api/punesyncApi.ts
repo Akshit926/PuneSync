@@ -428,6 +428,11 @@ export const punesyncApi = {
   async demoReset() {
     return fetchJson<{ status: string }>('/api/demo/reset', { method: 'POST' });
   },
+
+  // --- Google Maps API Key ---
+  async fetchMapsKey() {
+    return fetchJson<{ apiKey: string }>('/api/config/maps-key');
+  },
 };
 
 // ---------------------------------------------------------------------------

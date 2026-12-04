@@ -229,16 +229,10 @@ if os.path.isdir(STATIC_DIR):
     async def spa_fallback():
         index = os.path.join(STATIC_DIR, "index.html")
         if os.path.isfile(index):
-            return FileResponse(index)
-        return {"message": "PuneSync Execution Engine API", "docs": "/docs"}
-
-    @app.get("/{full_path:path}", include_in_schema=False)
-    async def spa_catch_all(full_path: str):
-        if full_path.startswith("api/"):
-            raise HTTPException(status_code=404)
-        index = os.path.join(STATIC_DIR, "index.html")
-        if os.path.isfile(index):
-            return FileResponse(index)
+            return FileResponse(
+                index,
+                headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+            )
         return {"message": "PuneSync Execution Engine API", "docs": "/docs"}
 
 
@@ -485,6 +479,13 @@ def update_trip_location(trip_id: str, lat: float, lng: float) -> Dict[str, Any]
 # Trip completion + auto-learning feedback sink
 # --------------------------------------------------------------------------- #
 
+@app.get("/api/config/maps-key", summary="Get Google Maps API key for frontend")
+def maps_key() -> Dict[str, Any]:
+    """Return the Google Maps API key for the frontend to initialize the Maps SDK."""
+    api_key = os.environ.get("VITE_GOOGLE_MAPS_API_KEY", "")
+    return {"apiKey": api_key}
+
+
 @app.post("/api/trips/{trip_id}/complete", summary="Complete a trip and log ML feedback")
 def complete_trip(
     trip_id: str,
@@ -524,3 +525,15 @@ def complete_trip(
 # Expose the app-level repo for testing convenience.
 app.state.repo = shared_repo
 app.state.event_bus = event_bus
+
+# SPA catch-all route — must be defined AFTER all API routes so that
+# specific endpoints like /api/health are matched first.
+@app.get("/{full_path:path}", include_in_schema=False)
+async def spa_catch_all(full_path: str):
+    index = os.path.join(STATIC_DIR, "index.html")
+    if os.path.isfile(index):
+        return FileResponse(
+            index,
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
+    return {"message": "PuneSync Execution Engine API", "docs": "/docs"}

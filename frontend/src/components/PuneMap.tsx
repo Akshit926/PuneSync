@@ -285,9 +285,9 @@ function LiveMapContent({
 
         const primaryRoute = routes?.[0] as
           | {
-              createPolylines?: () => google.maps.Polyline[];
-              viewport?: google.maps.LatLngBounds;
-            }
+            createPolylines?: () => google.maps.Polyline[];
+            viewport?: google.maps.LatLngBounds;
+          }
           | undefined;
 
         if (!primaryRoute || !primaryRoute.createPolylines) {
@@ -491,12 +491,11 @@ function LiveGoogleMapView({
 
   return (
     <GoogleMap
-      mapId="DEMO_MAP_ID"
       defaultCenter={{ lat: 18.5204, lng: 73.8567 }}
       defaultZoom={12}
+      mapId="DEMO_MAP_ID"
       gestureHandling="greedy"
       disableDefaultUI={true}
-      internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
       style={{ width: '100%', height: '100%' }}
     >
       <LiveMapContent
@@ -712,11 +711,10 @@ export function PuneMap({
               <button
                 type="button"
                 onClick={() => onSelectRouteMode('multimodal')}
-                className={`flex items-center gap-gutter-xs cursor-pointer ${
-                  selectedRouteMode === 'multimodal'
+                className={`flex items-center gap-gutter-xs cursor-pointer ${selectedRouteMode === 'multimodal'
                     ? 'opacity-100'
                     : 'opacity-65 hover:opacity-100'
-                }`}
+                  }`}
               >
                 <span className="w-5 h-1.5 rounded-full bg-primary inline-block" />
                 <span className="font-label text-label-sm text-primary tabular-nums">
@@ -726,9 +724,8 @@ export function PuneMap({
               <button
                 type="button"
                 onClick={() => setShowTransit((prev) => !prev)}
-                className={`flex items-center gap-gutter-xs cursor-pointer ${
-                  showTransit ? 'opacity-100' : 'opacity-50'
-                }`}
+                className={`flex items-center gap-gutter-xs cursor-pointer ${showTransit ? 'opacity-100' : 'opacity-50'
+                  }`}
               >
                 <span className="w-5 h-1.5 rounded-full bg-aqua inline-block" />
                 <span className="font-label text-label-sm text-primary">
@@ -738,11 +735,10 @@ export function PuneMap({
               <button
                 type="button"
                 onClick={() => onSelectRouteMode('direct')}
-                className={`flex items-center gap-gutter-xs cursor-pointer ${
-                  selectedRouteMode === 'direct'
+                className={`flex items-center gap-gutter-xs cursor-pointer ${selectedRouteMode === 'direct'
                     ? 'opacity-100'
                     : 'opacity-75 hover:opacity-100'
-                }`}
+                  }`}
               >
                 <span className="w-5 h-1 border-t-2 border-dashed border-rose inline-block" />
                 <span className="font-label text-label-sm text-on-surface-muted tabular-nums">
@@ -763,9 +759,8 @@ export function PuneMap({
               <button
                 type="button"
                 onClick={() => setShowTransit((prev) => !prev)}
-                className={`flex items-center gap-gutter-xs cursor-pointer ${
-                  showTransit ? 'opacity-100' : 'opacity-50'
-                }`}
+                className={`flex items-center gap-gutter-xs cursor-pointer ${showTransit ? 'opacity-100' : 'opacity-50'
+                  }`}
               >
                 <span className="w-4 h-1.5 rounded-full bg-aqua inline-block" />
                 <span className="font-label text-label-sm text-primary">
@@ -800,11 +795,10 @@ export function PuneMap({
             aria-pressed={showTraffic}
             aria-label="Toggle live traffic layer"
             title={showTraffic ? 'Hide live traffic' : 'Show live traffic'}
-            className={`w-10 h-10 rounded-full border shadow-md flex items-center justify-center transition-colors cursor-pointer ${
-              showTraffic
+            className={`w-10 h-10 rounded-full border shadow-md flex items-center justify-center transition-colors cursor-pointer ${showTraffic
                 ? 'bg-primary text-on-primary border-primary'
                 : 'bg-surface-container text-primary border-outline-variant hover:bg-surface-container-high'
-            }`}
+              }`}
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">
               traffic

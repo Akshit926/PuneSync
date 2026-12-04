@@ -1,3 +1,4 @@
+
 import { useMemo, useState, useEffect, useCallback } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import { AutoPodTab } from './components/AutoPodTab';
@@ -28,12 +29,28 @@ import {
   mapDiversionToRoadAlert,
 } from './api/punesyncApi';
 
-const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
+const BUILD_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
 const DEMO_USER_ID = 'commuter_pune_01';
 
 export default function App() {
+  const [mapsApiKey, setMapsApiKey] = useState<string>(BUILD_MAPS_API_KEY);
+
+  // Fetch Google Maps API key from backend at runtime as fallback if not
+  // embedded at build time (served from Cloud Run environment variables).
+  useEffect(() => {
+    if (BUILD_MAPS_API_KEY) return;
+    let cancelled = false;
+    punesyncApi.fetchMapsKey().then((resp) => {
+      if (!cancelled && resp.apiKey) {
+        setMapsApiKey(resp.apiKey);
+      }
+    }).catch(() => {
+      // Key unavailable — map will show "API key not configured" placeholder
+    });
+    return () => { cancelled = true; };
+  }, []);
   const [activeTab, setActiveTab] = useState<CommuterTab>('commute');
   const [preference, setPreference] = useState<TravelPreference>('fastest');
 
@@ -451,7 +468,7 @@ export default function App() {
       {/* Main 55/45 Split Workspace (Desktop) & Map + Bottom Sheet (Mobile) */}
       <main className="flex-1 flex flex-col lg:grid lg:grid-cols-12 min-h-0">
         <PuneMap
-          apiKeyPresent={Boolean(MAPS_API_KEY)}
+          apiKeyPresent={Boolean(mapsApiKey)}
           activeTab={activeTab}
           routePlan={routePlan}
           selectedRouteMode={selectedRouteMode}
@@ -505,7 +522,7 @@ export default function App() {
 
           {activeTab === 'commute' && (
             <SmartCommuteTab
-              apiKeyPresent={Boolean(MAPS_API_KEY)}
+              apiKeyPresent={Boolean(mapsApiKey)}
               fromInput={fromInput}
               toInput={toInput}
               leaveAtInput={leaveAtInput}
@@ -560,13 +577,13 @@ export default function App() {
     </div>
   );
 
-  if (!MAPS_API_KEY) {
+  if (!mapsApiKey) {
     return appShell;
   }
 
   return (
     <APIProvider
-      apiKey={MAPS_API_KEY}
+      apiKey={mapsApiKey}
       language="en"
       region="IN"
       libraries={['marker', 'places', 'routes']}

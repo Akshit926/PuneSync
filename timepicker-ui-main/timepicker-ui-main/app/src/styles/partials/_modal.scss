@@ -1,0 +1,31 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-modal {
+    position: fixed;
+    opacity: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: rgba(156, 155, 155, 0.6);
+    backdrop-filter: var(--tp-backdrop-filter);
+    z-index: 5000;
+    pointer-events: none;
+    transition: opacity var(--tp-duration-fast) var(--tp-easing-accelerate);
+
+    &.show {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity var(--tp-duration-base) var(--tp-easing-decelerate);
+    }
+
+    &.removed {
+      top: auto;
+      bottom: auto;
+      left: auto;
+      right: auto;
+      background-color: transparent;
+    }
+  }
+}

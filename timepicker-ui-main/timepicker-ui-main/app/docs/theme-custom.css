@@ -1,0 +1,22 @@
+.tp-ui-wrapper.test {
+  --tp-bg: #0f172a;
+  --tp-surface: #1e293b;
+  --tp-surface-hover: #334155;
+  --tp-input-bg: #1e293b;
+
+  --tp-text: #f1f5f9;
+  --tp-secondary-text: #94a3b8;
+  --tp-type-time-text: #cbd5e1;
+  --tp-icon-text: #94a3b8;
+  --tp-disabled-text: #475569;
+
+  --tp-primary: #ec4899;
+  --tp-on-primary: #ffffff;
+
+  --tp-border: rgba(236, 72, 153, 0.3);
+  --tp-hover-bg: rgba(236, 72, 153, 0.1);
+
+  --tp-shadow: 0 20px 25px -5px rgba(236, 72, 153, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.4);
+  --tp-border-radius: 16px;
+  --tp-font-family: 'Inter', -apple-system, sans-serif;
+}

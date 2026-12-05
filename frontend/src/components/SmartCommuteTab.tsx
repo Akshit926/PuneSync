@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMapsLibrary } from '@vis.gl/react-google-maps';
-import { DESTINATION_PRESETS, ORIGIN_PRESETS } from '../data/puneTransitData';
+import TimepickerUI from '../../../timepicker-ui-main/timepicker-ui-main/dist/index.js';
+import '../../../timepicker-ui-main/timepicker-ui-main/dist/css/index.css';
+import { ALL_LOCATIONS } from '../data/puneLocations';
 import { buildRoutePlan } from '../data/puneTransitData';
 import {
   CrowdLevel,
@@ -23,6 +25,7 @@ interface SmartCommuteTabProps {
   onChangeLeaveAt: (val: string) => void;
   onSelectFromLocation: (loc?: google.maps.LatLngLiteral) => void;
   onSelectToLocation: (loc?: google.maps.LatLngLiteral) => void;
+  onReverseRoute: () => void;
   onFindRoute: () => void;
   routePlan: RoutePlan;
   routePlanLoading?: boolean;
@@ -32,13 +35,14 @@ interface SmartCommuteTabProps {
   crowdLevel: CrowdLevel;
   onSelectCrowdLevel: (level: CrowdLevel) => void;
   onOpenAutoPodTab: () => void;
+  allLocations: { name: string; lat: number; lng: number; type: string }[];
 }
 
 interface PlaceAutocompleteFieldProps {
   id: string;
   label: string;
   value: string;
-  presets: string[];
+  locations: { name: string; lat: number; lng: number; type: string }[];
   apiKeyPresent: boolean;
   onChange: (val: string) => void;
   onSelectPlaceLocation: (loc?: google.maps.LatLngLiteral) => void;
@@ -152,12 +156,13 @@ function PlaceInputField({
   id,
   label,
   value,
-  presets,
+  locations,
   apiKeyPresent,
   onChange,
   onSelectPlaceLocation,
 }: PlaceAutocompleteFieldProps) {
   const [focused, setFocused] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
 
   return (
     <div className="relative">
@@ -167,36 +172,66 @@ function PlaceInputField({
       >
         {label}
       </label>
-      <input
-        id={id}
-        list={`${id}-presets`}
-        type="text"
-        aria-label={label}
-        value={value}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setTimeout(() => setFocused(false), 180)}
-        onChange={(e) => {
-          onChange(e.target.value);
-          onSelectPlaceLocation(undefined);
-        }}
-        className="w-full rounded-md bg-surface-container lg:bg-surface border border-outline text-primary font-body text-body-sm lg:text-body-md px-gutter-sm lg:px-gutter-md py-gutter-xs lg:py-gutter-sm focus:border-aqua focus:outline-none"
-      />
-      <datalist id={`${id}-presets`}>
-        {presets.map((loc) => (
-          <option key={loc} value={loc} />
-        ))}
-      </datalist>
-
-      {apiKeyPresent && focused && (
-        <PlacesAutocompleteSuggestions
-          input={value}
-          onSelectSuggestion={(text, loc) => {
-            onChange(text);
-            onSelectPlaceLocation(loc);
-            setFocused(false);
+      <div className="relative w-full">
+        <input
+          id={id}
+          type="text"
+          aria-label={label}
+          value={value}
+          onFocus={() => {
+            setFocused(true);
+            setShowDropdown(true);
           }}
+          onBlur={() => setTimeout(() => setFocused(false), 180)}
+          onChange={(e) => {
+            onChange(e.target.value);
+            onSelectPlaceLocation(undefined);
+          }}
+          className="w-full rounded-md bg-surface-container lg:bg-surface border border-outline text-primary font-body text-body-sm lg:text-body-md px-gutter-sm lg:px-gutter-md py-gutter-xs lg:py-gutter-sm focus:border-aqua focus:outline-none cursor-pointer"
+          readOnly
+          onClick={() => setShowDropdown(true)}
         />
-      )}
+        {showDropdown && (
+          <div className="absolute left-0 right-0 top-full mt-1 z-30 bg-surface-container border border-outline rounded-md shadow-lg overflow-hidden max-h-60 overflow-y-auto">
+            {locations
+              .filter(
+                (loc) =>
+                  !value ||
+                  loc.name.toLowerCase().includes(value.toLowerCase()),
+              )
+              .map((loc) => (
+                <button
+                  key={loc.name}
+                  type="button"
+                  onMouseDown={(e) => {
+                    e.preventDefault();
+                    onChange(loc.name);
+                    onSelectPlaceLocation({ lat: loc.lat, lng: loc.lng });
+                    setShowDropdown(false);
+                  }}
+                  className="w-full text-left px-gutter-sm py-gutter-xs text-body-sm text-primary hover:bg-surface-container-high border-b last:border-b-0 border-outline-variant truncate cursor-pointer"
+                >
+                  {loc.name}
+                  <span className="text-on-surface-muted text-body-xs ml-2">
+                    ({loc.type})
+                  </span>
+                </button>
+              ))}
+          </div>
+        )}
+
+        {apiKeyPresent && focused && (
+          <PlacesAutocompleteSuggestions
+            input={value}
+            onSelectSuggestion={(text, loc) => {
+              onChange(text);
+              onSelectPlaceLocation(loc);
+              setFocused(false);
+              setShowDropdown(false);
+            }}
+          />
+        )}
+      </div>
     </div>
   );
 }
@@ -211,6 +246,7 @@ export function SmartCommuteTab({
   onChangeLeaveAt,
   onSelectFromLocation,
   onSelectToLocation,
+  onReverseRoute,
   onFindRoute,
   routePlan,
   routePlanLoading,
@@ -220,10 +256,12 @@ export function SmartCommuteTab({
   crowdLevel,
   onSelectCrowdLevel,
   onOpenAutoPodTab,
+  allLocations,
 }: SmartCommuteTabProps) {
   const [routeSearchedFlash, setRouteSearchedFlash] = useState(false);
   const [crowdSubmitting, setCrowdSubmitting] = useState(false);
   const [tripCompleted, setTripCompleted] = useState(false);
+  const timePickerRef = useRef<HTMLInputElement | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,6 +297,34 @@ export function SmartCommuteTab({
     }
   };
 
+  // TimepickerUI integration
+  useEffect(() => {
+    const el = timePickerRef.current;
+    if (!el) return;
+
+    const timepicker = new TimepickerUI(el, {
+      clock: { type: '12h', incrementMinutes: 5, showSeconds: false },
+      behavior: { id: 'commute-leave-at-tp' },
+      callbacks: {
+        onConfirm: (data) => {
+          const hour = data.hour || '00';
+          const minutes = data.minutes || '00';
+          const type = data.type || 'AM';
+          const formatted = `${hour.padStart(2, '0')}:${minutes} ${type}`;
+          onChangeLeaveAt(formatted);
+        },
+      },
+    });
+
+    timepicker.create();
+
+    el.value = leaveAtInput;
+
+    return () => {
+      timepicker.destroy();
+    };
+  }, [leaveAtInput, onChangeLeaveAt]);
+
   const savedFare = Math.max(0, routePlan.directFare - routePlan.multimodalFare);
   const savedMins = Math.max(
     0,
@@ -277,16 +343,26 @@ export function SmartCommuteTab({
             id="commute-from"
             label="From"
             value={fromInput}
-            presets={ORIGIN_PRESETS}
+            locations={allLocations}
             apiKeyPresent={apiKeyPresent}
             onChange={onChangeFrom}
             onSelectPlaceLocation={onSelectFromLocation}
           />
+          <button
+            type="button"
+            onClick={onReverseRoute}
+            aria-label="Reverse From and To"
+            className="w-full rounded-md bg-surface-container border border-outline text-primary font-label text-label-sm lg:text-label-md px-gutter-sm lg:px-gutter-md py-gutter-xs lg:py-gutter-sm focus:border-aqua focus:outline-none transition-colors hover:bg-surface-container-high cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-body-md lg:text-headline-md" aria-hidden="true">
+              swap_horiz
+            </span>
+          </button>
           <PlaceInputField
             id="commute-to"
             label="To"
             value={toInput}
-            presets={DESTINATION_PRESETS}
+            locations={allLocations}
             apiKeyPresent={apiKeyPresent}
             onChange={onChangeTo}
             onSelectPlaceLocation={onSelectToLocation}
@@ -303,11 +379,12 @@ export function SmartCommuteTab({
             </label>
             <input
               id="commute-leave-at"
+              ref={timePickerRef}
               type="text"
               aria-label="Leave at"
+              readOnly
               value={leaveAtInput}
-              onChange={(e) => onChangeLeaveAt(e.target.value)}
-              className="w-full rounded-md bg-surface-container lg:bg-surface border border-outline text-primary font-mono text-mono-sm lg:text-mono-md tabular-nums px-gutter-sm lg:px-gutter-md py-gutter-xs lg:py-gutter-sm focus:border-aqua focus:outline-none"
+              className="w-full rounded-md bg-surface-container lg:bg-surface border border-outline text-primary font-mono text-mono-sm lg:text-mono-md tabular-nums px-gutter-sm lg:px-gutter-md py-gutter-xs lg:py-gutter-sm focus:border-aqua focus:outline-none cursor-pointer"
             />
           </div>
           <button

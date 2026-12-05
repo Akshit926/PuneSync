@@ -1,0 +1,86 @@
+{
+  "name": "timepicker-ui",
+  "version": "4.7.0",
+  "description": "timepicker-ui is a customizable time picker library built with TypeScript, inspired by Google's Material Design. Lightweight, themeable, and easy to integrate.",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "style": "./dist/css/index.css",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pglejzer/timepicker-ui.git"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./plugins/range": {
+      "types": "./dist/plugins/range.d.ts",
+      "import": "./dist/plugins/range.js",
+      "require": "./dist/plugins/range.cjs"
+    },
+    "./plugins/timezone": {
+      "types": "./dist/plugins/timezone.d.ts",
+      "import": "./dist/plugins/timezone.js",
+      "require": "./dist/plugins/timezone.cjs"
+    },
+    "./plugins/wheel": {
+      "types": "./dist/plugins/wheel.d.ts",
+      "import": "./dist/plugins/wheel.js",
+      "require": "./dist/plugins/wheel.cjs"
+    },
+    "./plugins/*": {
+      "types": "./dist/plugins/*.d.ts",
+      "import": "./dist/plugins/*.js",
+      "require": "./dist/plugins/*.cjs"
+    },
+    "./main.css": "./dist/css/main.css",
+    "./index.css": "./dist/css/index.css",
+    "./theme-crane.css": "./dist/css/themes/theme-crane.css",
+    "./theme-crane-straight.css": "./dist/css/themes/theme-crane-straight.css",
+    "./theme-dark.css": "./dist/css/themes/theme-dark.css",
+    "./theme-m2.css": "./dist/css/themes/theme-m2.css",
+    "./theme-m3-green.css": "./dist/css/themes/theme-m3-green.css",
+    "./theme-glassmorphic.css": "./dist/css/themes/theme-glassmorphic.css",
+    "./theme-pastel.css": "./dist/css/themes/theme-pastel.css",
+    "./theme-ai.css": "./dist/css/themes/theme-ai.css",
+    "./theme-cyberpunk.css": "./dist/css/themes/theme-cyberpunk.css",
+    "./theme-blueprint.css": "./dist/css/themes/theme-blueprint.css",
+    "./theme-blueprint-dark.css": "./dist/css/themes/theme-blueprint-dark.css"
+  },
+  "keywords": [
+    "angular",
+    "css",
+    "customizable",
+    "design",
+    "javascript",
+    "lightweight",
+    "material-design",
+    "material",
+    "react",
+    "svelte",
+    "themeable",
+    "time-picker",
+    "timepicker",
+    "typescript",
+    "ui",
+    "vanillajs",
+    "vue"
+  ],
+  "author": "Piotr Glejzer (@pglejzer)",
+  "license": "MIT",
+  "sideEffects": [
+    "./dist/css/**/*.css"
+  ],
+  "bugs": {
+    "url": "https://github.com/pglejzer/timepicker-ui/issues"
+  },
+  "homepage": "https://github.com/pglejzer/timepicker-ui#readme"
+}

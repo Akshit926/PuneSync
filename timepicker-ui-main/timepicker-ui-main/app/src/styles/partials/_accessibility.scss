@@ -1,0 +1,186 @@
+@use '../variables.scss' as *;
+
+@mixin tp-focus-ring {
+  outline: var(--tp-outline-width-thick) solid var(--tp-focus-ring, var(--tp-primary));
+  outline-offset: var(--tp-outline-offset);
+  box-shadow: var(--tp-shadow-focus-ring, none);
+}
+
+.tp-ui {
+  &-hour#{$tp-focus-visible},
+  &-minutes#{$tp-focus-visible},
+  &-seconds#{$tp-focus-visible},
+  &-am#{$tp-focus-visible},
+  &-pm#{$tp-focus-visible},
+  &-clock-face#{$tp-focus-visible},
+  &-cancel-btn#{$tp-focus-visible},
+  &-ok-btn#{$tp-focus-visible},
+  &-clear-btn#{$tp-focus-visible},
+  &-keyboard-icon#{$tp-focus-visible},
+  &-range-tab#{$tp-focus-visible},
+  &-wheel-column#{$tp-focus-visible} {
+    @include tp-focus-ring;
+  }
+
+  &-hour#{$tp-focus-visible},
+  &-minutes#{$tp-focus-visible},
+  &-seconds#{$tp-focus-visible},
+  &-am#{$tp-focus-visible},
+  &-pm#{$tp-focus-visible},
+  &-clock-face#{$tp-focus-visible} {
+    outline-offset: calc(-1 * var(--tp-outline-width-thick));
+  }
+
+  &-hour.active#{$tp-focus-visible},
+  &-minutes.active#{$tp-focus-visible},
+  &-seconds.active#{$tp-focus-visible} {
+    outline-color: var(--tp-on-primary-container);
+  }
+
+  &-am.active#{$tp-focus-visible},
+  &-pm.active#{$tp-focus-visible} {
+    outline-color: var(--tp-am-pm-text-selected);
+  }
+
+  &-timezone-dropdown:has(> .tp-ui-timezone-selected#{$tp-focus-visible}) {
+    @include tp-focus-ring;
+    border-bottom: var(--tp-border-width-thick) solid var(--tp-focus-ring, var(--tp-primary));
+  }
+
+  &-timezone-option[data-focused='true']#{$tp-keyboard-modality} {
+    outline: var(--tp-outline-width) solid var(--tp-focus-ring, var(--tp-primary));
+    outline-offset: calc(-1 * var(--tp-outline-width));
+  }
+
+  @media (prefers-contrast: more) {
+    &-hour#{$tp-focus-visible},
+    &-minutes#{$tp-focus-visible},
+    &-seconds#{$tp-focus-visible},
+    &-am#{$tp-focus-visible},
+    &-pm#{$tp-focus-visible},
+    &-clock-face#{$tp-focus-visible},
+    &-cancel-btn#{$tp-focus-visible},
+    &-ok-btn#{$tp-focus-visible},
+    &-clear-btn#{$tp-focus-visible},
+    &-keyboard-icon#{$tp-focus-visible},
+    &-range-tab#{$tp-focus-visible},
+    &-wheel-column#{$tp-focus-visible} {
+      outline-width: var(--tp-outline-width-contrast);
+    }
+
+    &-timezone-dropdown:has(> .tp-ui-timezone-selected#{$tp-focus-visible}) {
+      outline-width: var(--tp-outline-width-contrast);
+    }
+
+    &-hour#{$tp-focus-visible},
+    &-minutes#{$tp-focus-visible},
+    &-seconds#{$tp-focus-visible},
+    &-am#{$tp-focus-visible},
+    &-pm#{$tp-focus-visible},
+    &-clock-face#{$tp-focus-visible} {
+      outline-offset: calc(-1 * var(--tp-outline-width-contrast));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &-tips-animation {
+      transition: none !important;
+    }
+
+    &-modal {
+      transition: none !important;
+    }
+
+    &-clock-hand {
+      transition: none !important;
+    }
+
+    * {
+      animation-duration: var(--tp-duration-reduced) !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: var(--tp-duration-reduced) !important;
+    }
+  }
+}
+
+:focus-visible:is(#{$tp-pointer-scope}) {
+  outline: none;
+}
+
+@media (forced-colors: active) {
+  .tp-ui-hour#{$tp-focus-visible},
+  .tp-ui-minutes#{$tp-focus-visible},
+  .tp-ui-seconds#{$tp-focus-visible},
+  .tp-ui-am#{$tp-focus-visible},
+  .tp-ui-pm#{$tp-focus-visible},
+  .tp-ui-clock-face#{$tp-focus-visible},
+  .tp-ui-cancel-btn#{$tp-focus-visible},
+  .tp-ui-ok-btn#{$tp-focus-visible},
+  .tp-ui-clear-btn#{$tp-focus-visible},
+  .tp-ui-keyboard-icon#{$tp-focus-visible},
+  .tp-ui-range-tab#{$tp-focus-visible},
+  .tp-ui-timezone-option[data-focused='true']#{$tp-keyboard-modality},
+  .tp-ui-wheel-column#{$tp-focus-visible} {
+    outline: var(--tp-outline-width-thick) solid Highlight;
+    outline-offset: var(--tp-outline-offset);
+  }
+
+  .tp-ui-timezone-dropdown:has(> .tp-ui-timezone-selected#{$tp-focus-visible}) {
+    outline: var(--tp-outline-width-thick) solid Highlight;
+    outline-offset: var(--tp-outline-offset);
+  }
+
+  .tp-ui-hour#{$tp-focus-visible},
+  .tp-ui-minutes#{$tp-focus-visible},
+  .tp-ui-seconds#{$tp-focus-visible},
+  .tp-ui-am#{$tp-focus-visible},
+  .tp-ui-pm#{$tp-focus-visible},
+  .tp-ui-clock-face#{$tp-focus-visible} {
+    outline-offset: calc(-1 * var(--tp-outline-width-thick));
+  }
+
+  .tp-ui-hour.active#{$tp-focus-visible},
+  .tp-ui-minutes.active#{$tp-focus-visible},
+  .tp-ui-seconds.active#{$tp-focus-visible},
+  .tp-ui-am.active#{$tp-focus-visible},
+  .tp-ui-pm.active#{$tp-focus-visible} {
+    outline-color: HighlightText;
+  }
+
+  .tp-ui-hour.active,
+  .tp-ui-minutes.active,
+  .tp-ui-seconds.active,
+  .tp-ui-am.active,
+  .tp-ui-pm.active,
+  .tp-ui-value-tips.active,
+  .tp-ui-value-tips-24h.active,
+  .tp-ui-dot,
+  .tp-ui-clock-hand,
+  .tp-ui-circle-hand,
+  .tp-ui-range-tab.active .tp-ui-range-tab-value::after {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    color: HighlightText !important;
+    border-color: CanvasText;
+  }
+
+  .tp-ui-tips-disabled {
+    color: GrayText;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .tp-ui-wrapper {
+    border: var(--tp-border-width-thick) solid currentColor;
+  }
+
+  .tp-ui-clock-face {
+    border: var(--tp-border-width-thick) solid currentColor;
+  }
+}
+
+@supports selector(:has(*)) {
+  .tp-ui-timezone-selected:focus-visible {
+    outline: none;
+  }
+}

@@ -1,0 +1,56 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-input {
+    box-sizing: border-box !important;
+  }
+
+  &-modal,
+  &-modal *,
+  &-modal *::before,
+  &-modal *::after {
+    box-sizing: border-box;
+  }
+
+  &-modal :is(input, button) {
+    font-family: inherit;
+  }
+
+  &-open-element {
+    &.disabled {
+      pointer-events: none;
+      touch-action: none;
+      user-select: none;
+    }
+  }
+}
+
+.tp-ui-invalid-format {
+  border: var(--tp-border-width-thick) solid var(--tp-error, #{$redtovalid});
+  color: var(--tp-error, #{$redtovalid});
+}
+
+.tp-ui-invalid-text {
+  color: var(--tp-error, #{$redtovalid});
+}
+
+.sr-only,
+.tp-ui .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.timepicker-announcer {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

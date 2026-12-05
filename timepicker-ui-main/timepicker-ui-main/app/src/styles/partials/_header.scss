@@ -1,0 +1,89 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-header,
+  &-header.mobile {
+    padding-bottom: var(--tp-spacing-2xl);
+    padding-right: var(--tp-spacing-xl);
+    padding-left: var(--tp-spacing-xl);
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    position: relative;
+  }
+
+  &-header.show {
+    padding-bottom: 0;
+  }
+
+  &-header.mobile {
+    padding-bottom: 0;
+
+    &.expanded {
+      align-items: unset;
+      height: auto;
+      padding-bottom: var(--tp-spacing-2xl);
+
+      & .tp-ui-wrapper-time.mobile {
+        align-items: unset;
+
+        &.expanded {
+          align-items: center;
+        }
+      }
+    }
+  }
+
+  &-header.expanded {
+    @media screen and (orientation: landscape) and (max-height: 480px) {
+      height: auto;
+      flex-direction: column;
+    }
+  }
+
+  &-wrapper.expanded &-select-time {
+    @media screen and (orientation: landscape) and (max-height: 480px) {
+      position: absolute;
+    }
+  }
+
+  &-mobile-clock-wrapper.expanded {
+    @media screen and (orientation: landscape) and (max-height: 480px) {
+      width: 100%;
+      height: 100% !important;
+      justify-content: unset;
+    }
+  }
+
+  &-select-time,
+  &-select-time.mobile {
+    padding: var(--tp-spacing-xl);
+    font-size: var(--tp-font-size-xs);
+    color: var(--tp-text-secondary);
+  }
+}
+
+.tp-ui--title-hidden {
+  .tp-ui-select-time,
+  .tp-ui-select-time.mobile {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  &:not(.tp-ui-range-mode) .tp-ui-header {
+    padding-top: var(--tp-spacing-xl);
+  }
+}
+
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .tp-ui--title-hidden:not(.tp-ui-range-mode) .tp-ui-wrapper.expanded .tp-ui-header {
+    padding-top: 0;
+  }
+}

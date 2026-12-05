@@ -492,20 +492,20 @@ class CommutePlanner:
 
         # --- Departure optimization sweep (dynamic day_of_week from travel_date) ---
         travel_date = request.travel_date
+        dt = self.predictor._parse_travel_date(travel_date) if travel_date else datetime.now(timezone.utc)
+        day_of_week = self.predictor._day_of_week_from_dt(dt)
+        is_weekend = self.predictor._is_weekend_from_dt(dt)
         sweep = self.predictor.optimize_departure(
             departure_time,
             corridor_id,
             DEFAULT_DIRECT_ROAD_BASE_MINS,
-            day_of_week=1,  # placeholder; overridden by travel_date
-            is_weekend=0,
+            day_of_week=day_of_week,
+            is_weekend=is_weekend,
             travel_date=travel_date,
         )
         best_departure = sweep["best_departure"]
 
         # --- Hybrid delay at chosen departure ---
-        dt = self.predictor._parse_travel_date(travel_date) if travel_date else datetime.now(timezone.utc)
-        day_of_week = self.predictor._day_of_week_from_dt(dt)
-        is_weekend = self.predictor._is_weekend_from_dt(dt)
         best_dep_hour = int(best_departure.split(":")[0])
         best_dep_minute = int(best_departure.split(":")[1])
         best_bucket = (best_dep_minute // 15) * 15
@@ -569,7 +569,7 @@ class CommutePlanner:
             "total_time_mins": multimodal_total,
             "total_cost_inr": multimodal_cost,
             "walk_mins": origin_walk_mins + dest_walk_mins,
-            "num_interchanges": metro_route.interchanges if 'metro_route' in dir() else 0,
+            "num_interchanges": 0,
             "legs": [
                 {"mode": l.mode, "duration_mins": l.duration_mins} for l in legs
             ],

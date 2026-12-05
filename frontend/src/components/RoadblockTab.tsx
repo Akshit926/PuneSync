@@ -40,6 +40,9 @@ export function RoadblockTab({
   const [diversionsLoaded, setDiversionsLoaded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const onAddRoadAlertRef = useRef(onAddRoadAlert);
+  onAddRoadAlertRef.current = onAddRoadAlert;
+
   // Hydrate initial diversions from backend on mount
   useEffect(() => {
     let cancelled = false;
@@ -52,7 +55,7 @@ export function RoadblockTab({
         if (!cancelled && backendDivs.length > 0) {
           const alerts = backendDivs.map(mapDiversionToRoadAlert);
           // Prepend backend diversions to the initial set
-          onAddRoadAlert(alerts[0]);
+          onAddRoadAlertRef.current(alerts[0]);
           // Note: we only add the first to avoid duplicating; the rest are
           // available via the /api/diversions endpoint for map hydration.
         }
@@ -66,7 +69,7 @@ export function RoadblockTab({
     return () => {
       cancelled = true;
     };
-  }, [onAddRoadAlert]);
+  }, []);
 
   const handlePhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

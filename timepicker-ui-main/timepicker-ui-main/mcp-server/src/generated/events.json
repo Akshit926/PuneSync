@@ -1,0 +1,506 @@
+[
+  {
+    "name": "open",
+    "data": "OpenEventData",
+    "fields": [
+      {
+        "name": "hour",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "minutes",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "seconds",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "degreesHours",
+        "optional": false,
+        "type": "number | null",
+        "deprecated": "Internal clock-hand angle; use `hour` instead. Removed in 5.0."
+      },
+      {
+        "name": "degreesMinutes",
+        "optional": false,
+        "type": "number | null",
+        "deprecated": "Internal clock-hand angle; use `minutes` instead. Removed in 5.0."
+      }
+    ]
+  },
+  {
+    "name": "cancel",
+    "data": "CancelEventData",
+    "fields": []
+  },
+  {
+    "name": "confirm",
+    "data": "ConfirmEventData",
+    "fields": [
+      {
+        "name": "hour",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "minutes",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "seconds",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "autoCommit",
+        "optional": true,
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "name": "clear",
+    "data": "ClearEventData",
+    "fields": [
+      {
+        "name": "previousValue",
+        "optional": false,
+        "type": "string | null"
+      }
+    ]
+  },
+  {
+    "name": "show",
+    "data": "ShowEventData",
+    "fields": []
+  },
+  {
+    "name": "open:request",
+    "data": "Record<string, never>",
+    "fields": [],
+    "description": "Emitted right after `show` when the user activates an open element or presses Enter in the input; the picker mounts on it, so every `show` listener runs before render. Not bridged to a callback.",
+    "internal": true
+  },
+  {
+    "name": "hide",
+    "data": "HideEventData",
+    "fields": [],
+    "deprecated": "Never emitted. Removed in 5.0."
+  },
+  {
+    "name": "update",
+    "data": "UpdateEventData",
+    "fields": [
+      {
+        "name": "hour",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "minutes",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "seconds",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "optional": true,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "select:hour",
+    "data": "SelectHourEventData",
+    "fields": [
+      {
+        "name": "hour",
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "select:minute",
+    "data": "SelectMinuteEventData",
+    "fields": [
+      {
+        "name": "minutes",
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "select:second",
+    "data": "SelectSecondEventData",
+    "fields": [
+      {
+        "name": "seconds",
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "select:am",
+    "data": "SelectAMEventData",
+    "fields": [],
+    "deprecated": "Use `select:period`. Removed in 5.0."
+  },
+  {
+    "name": "select:pm",
+    "data": "SelectPMEventData",
+    "fields": [],
+    "deprecated": "Use `select:period`. Removed in 5.0."
+  },
+  {
+    "name": "select:period",
+    "data": "SelectPeriodEventData",
+    "fields": [
+      {
+        "name": "type",
+        "optional": false,
+        "type": "'AM' | 'PM'"
+      }
+    ]
+  },
+  {
+    "name": "switch:view",
+    "data": "SwitchViewEventData",
+    "fields": [
+      {
+        "name": "view",
+        "optional": false,
+        "type": "TimepickerView"
+      }
+    ]
+  },
+  {
+    "name": "switch:face",
+    "data": "SwitchFaceEventData",
+    "fields": [
+      {
+        "name": "face",
+        "optional": false,
+        "type": "'hours' | 'minutes' | 'seconds'"
+      }
+    ]
+  },
+  {
+    "name": "timezone:change",
+    "data": "TimezoneChangeEventData",
+    "fields": [
+      {
+        "name": "timezone",
+        "optional": false,
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "range:confirm",
+    "data": "RangeConfirmEventData",
+    "fields": [
+      {
+        "name": "from",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "to",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "duration",
+        "optional": false,
+        "type": "number"
+      },
+      {
+        "name": "durationSeconds",
+        "optional": true,
+        "type": "number"
+      },
+      {
+        "name": "autoCommit",
+        "optional": true,
+        "type": "boolean"
+      }
+    ]
+  },
+  {
+    "name": "range:switch",
+    "data": "RangeSwitchEventData",
+    "fields": [
+      {
+        "name": "active",
+        "optional": false,
+        "type": "'from' | 'to'"
+      },
+      {
+        "name": "disabledTime",
+        "optional": true,
+        "type": "object | null",
+        "fields": [
+          {
+            "name": "hours",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "name": "minutes",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "name": "seconds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "name": "fromType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "name": "fromHour",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "name": "fromMinute",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "range:validation",
+    "data": "RangeValidationEventData",
+    "fields": [
+      {
+        "name": "valid",
+        "optional": false,
+        "type": "boolean"
+      },
+      {
+        "name": "duration",
+        "optional": false,
+        "type": "number"
+      },
+      {
+        "name": "durationSeconds",
+        "optional": true,
+        "type": "number"
+      },
+      {
+        "name": "minDuration",
+        "optional": true,
+        "type": "number"
+      },
+      {
+        "name": "maxDuration",
+        "optional": true,
+        "type": "number"
+      }
+    ]
+  },
+  {
+    "name": "range:minute:commit",
+    "data": "RangeMinuteCommitEventData",
+    "fields": [
+      {
+        "name": "hour",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "minutes",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "seconds",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "isTouch",
+        "optional": true,
+        "type": "boolean"
+      }
+    ],
+    "internal": true
+  },
+  {
+    "name": "range:change",
+    "data": "RangeChangeEventData",
+    "fields": [
+      {
+        "name": "part",
+        "optional": false,
+        "type": "'from' | 'to'"
+      },
+      {
+        "name": "from",
+        "optional": false,
+        "type": "RangeTimeValue | null"
+      },
+      {
+        "name": "to",
+        "optional": false,
+        "type": "RangeTimeValue | null"
+      }
+    ]
+  },
+  {
+    "name": "input:commit",
+    "data": "InputCommitEventData",
+    "fields": [
+      {
+        "name": "field",
+        "optional": false,
+        "type": "'hour' | 'minutes' | 'seconds'"
+      }
+    ],
+    "description": "Emitted by a time field after the core applied a typed value (blur or Enter), once it is clamped. Not bridged to a callback.",
+    "internal": true
+  },
+  {
+    "name": "range:get-disabled-time",
+    "data": "RangeGetDisabledTimeEventData",
+    "fields": [],
+    "deprecated": "Never emitted or read. Removed in 5.0."
+  },
+  {
+    "name": "range:update-disabled",
+    "data": "RangeUpdateDisabledEventData",
+    "fields": [],
+    "deprecated": "Never emitted or read. Removed in 5.0."
+  },
+  {
+    "name": "wheel:scroll:start",
+    "data": "WheelScrollStartEventData",
+    "fields": [
+      {
+        "name": "column",
+        "optional": false,
+        "type": "'hours' | 'minutes' | 'seconds' | 'ampm'"
+      }
+    ]
+  },
+  {
+    "name": "wheel:scroll:end",
+    "data": "WheelScrollEndEventData",
+    "fields": [
+      {
+        "name": "column",
+        "optional": false,
+        "type": "'hours' | 'minutes' | 'seconds' | 'ampm'"
+      },
+      {
+        "name": "value",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "previousValue",
+        "optional": false,
+        "type": "string | null"
+      }
+    ]
+  },
+  {
+    "name": "animation:clock",
+    "data": "Record<string, never>",
+    "fields": [],
+    "internal": true
+  },
+  {
+    "name": "animation:start",
+    "data": "Record<string, never>",
+    "fields": [],
+    "internal": true
+  },
+  {
+    "name": "animation:end",
+    "data": "Record<string, never>",
+    "fields": [],
+    "internal": true
+  },
+  {
+    "name": "error",
+    "data": "ErrorEventData",
+    "fields": [
+      {
+        "name": "error",
+        "optional": false,
+        "type": "string"
+      },
+      {
+        "name": "rejectedHour",
+        "optional": true,
+        "type": "string",
+        "deprecated": "Always undefined. Removed in 5.0."
+      },
+      {
+        "name": "rejectedMinute",
+        "optional": true,
+        "type": "string",
+        "deprecated": "Always undefined. Removed in 5.0."
+      },
+      {
+        "name": "inputHour",
+        "optional": true,
+        "type": "string | number"
+      },
+      {
+        "name": "inputMinute",
+        "optional": true,
+        "type": "string | number"
+      },
+      {
+        "name": "inputSecond",
+        "optional": true,
+        "type": "string | number"
+      },
+      {
+        "name": "inputType",
+        "optional": true,
+        "type": "string"
+      },
+      {
+        "name": "inputLength",
+        "optional": true,
+        "type": "string | number"
+      }
+    ]
+  }
+]

@@ -1,0 +1,63 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-clear-btn {
+    margin-right: auto;
+  }
+
+  &-cancel-btn {
+    margin-right: var(--tp-spacing-xs);
+  }
+
+  &-clear-btn,
+  &-cancel-btn,
+  &-ok-btn,
+  &-cancel-btn.mobile,
+  &-clear-btn.mobile,
+  &-ok-btn.mobile {
+    position: relative;
+    color: var(--tp-btn-text, var(--tp-primary));
+    border-radius: var(--tp-btn-radius, var(--tp-radius-lg));
+    background-color: transparent;
+    text-align: center;
+    font-size: 14px;
+    padding: var(--tp-size-padding) var(--tp-spacing-xl);
+    font-weight: 500;
+    cursor: pointer;
+    overflow: hidden;
+    user-select: none;
+
+    transition:
+      background-color 0.2s ease,
+      opacity 0.2s ease;
+
+    &[disabled],
+    &[aria-disabled='true'],
+    &.disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+  }
+
+  &-wrapper-btn,
+  &-keyboard-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &-keyboard-icon {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    padding: var(--tp-spacing-sm);
+    border-radius: inherit;
+    line-height: 0;
+  }
+}

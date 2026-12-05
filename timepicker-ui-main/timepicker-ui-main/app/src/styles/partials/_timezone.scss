@@ -1,0 +1,279 @@
+@use '../variables.scss' as *;
+
+.tp-ui-timezone {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 24px;
+  margin: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+
+  &.mobile {
+    padding: 6px 16px;
+  }
+}
+
+.tp-ui-timezone-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: var(--tp-text-secondary);
+  text-transform: uppercase;
+  margin: 0;
+  padding: 0 0 2px;
+}
+
+.tp-ui-timezone-dropdown {
+  position: relative;
+  width: 100%;
+  height: 40px;
+  background-color: var(--tp-input-bg);
+  border: none;
+  border-bottom: 1px solid var(--tp-outline);
+  border-radius: var(--tp-radius-sm) var(--tp-radius-sm) 0 0;
+  cursor: pointer;
+  transition:
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  user-select: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background-color: var(--tp-surface-hover);
+      border-bottom-color: var(--tp-text);
+    }
+  }
+
+  &:focus-within {
+    background-color: var(--tp-input-bg);
+    border-bottom: 2px solid var(--tp-focus-ring, var(--tp-primary));
+
+    .tp-ui-timezone-selected {
+      padding-bottom: 5px;
+    }
+  }
+
+  &.tp-ui-timezone-dropdown--open {
+    border-bottom: 2px solid var(--tp-focus-ring, var(--tp-primary));
+    border-radius: var(--tp-radius-sm) var(--tp-radius-sm) 0 0;
+    z-index: 1000;
+
+    .tp-ui-timezone-selected {
+      padding-bottom: 5px;
+    }
+
+    .tp-ui-timezone-arrow {
+      transform: rotate(180deg);
+    }
+
+    .tp-ui-timezone-menu {
+      display: block;
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scaleY(1);
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(-8px) scaleY(0.9);
+      }
+    }
+  }
+
+  .mobile & {
+    height: 36px;
+  }
+}
+
+.tp-ui-timezone-selected {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  border-radius: inherit;
+  padding-block: 10px 6px;
+  padding-inline: 10px 32px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--tp-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  &[data-placeholder] {
+    color: var(--tp-text-secondary);
+  }
+
+  .mobile & {
+    padding-block: 8px 4px;
+    padding-inline: 8px 28px;
+    font-size: 13px;
+  }
+}
+
+.tp-ui-timezone-arrow {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tp-text-secondary);
+  pointer-events: none;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 18px;
+  height: 18px;
+
+  .mobile & {
+    width: 16px;
+    height: 16px;
+    inset-inline-end: 6px;
+  }
+}
+
+.tp-ui-timezone-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  margin-top: -1px;
+  background-color: var(--tp-dropdown-option-bg);
+  border-radius: 0 0 var(--tp-radius-md) var(--tp-radius-md);
+  box-shadow: var(--tp-shadow);
+  overflow-y: auto;
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px) scaleY(0.9);
+  transform-origin: top center;
+  transition:
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    display 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition-behavior: allow-discrete;
+  z-index: 999;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: var(--tp-text-secondary);
+    border-radius: 3px;
+    opacity: 0.3;
+  }
+
+  .mobile & {
+    max-height: 220px;
+  }
+}
+
+.tp-ui-timezone-option {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--tp-dropdown-option-text);
+  cursor: pointer;
+  transition:
+    background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+
+  .mobile & {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+
+  &:hover,
+  &[data-focused='true'] {
+    background-color: var(--tp-surface-hover);
+    color: var(--tp-dropdown-option-hover-text, var(--tp-dropdown-option-text));
+  }
+
+  &[data-selected='true'] {
+    background-color: var(--tp-primary-container);
+    color: var(--tp-on-primary-container);
+    font-weight: 500;
+    padding-inline-end: 40px;
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: calc(50% - 7px);
+      inset-inline-end: 16px;
+      box-sizing: border-box;
+      width: 6px;
+      height: 11px;
+      border-right: var(--tp-border-width-thick) solid currentColor;
+      border-bottom: var(--tp-border-width-thick) solid currentColor;
+      transform: rotate(45deg);
+    }
+  }
+
+  &:active {
+    background-color: var(--tp-primary-container);
+  }
+}
+
+@media screen and (orientation: landscape) and (max-height: 480px) {
+  .tp-ui-tz-mode .tp-ui-wrapper.expanded {
+    display: grid;
+    height: 372px;
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr auto auto;
+    grid-template-areas:
+      'label  clock'
+      'header clock'
+      'tz     clock'
+      'footer footer';
+  }
+
+  .tp-ui-tz-mode .tp-ui-wrapper.expanded .tp-ui-select-time {
+    grid-area: label;
+    position: relative;
+  }
+
+  .tp-ui--title-hidden.tp-ui-tz-mode .tp-ui-wrapper.expanded .tp-ui-select-time {
+    position: absolute;
+  }
+
+  .tp-ui-tz-mode .tp-ui-header.expanded,
+  .tp-ui-tz-mode .tp-ui-header.mobile.expanded {
+    grid-area: header;
+    align-self: center;
+    padding-bottom: 0;
+  }
+
+  .tp-ui-tz-mode .tp-ui-timezone.expanded:not(.mobile) {
+    grid-area: tz;
+    position: relative;
+    border-top: none;
+    padding: 4px 24px;
+    margin: 0;
+    align-self: start;
+  }
+
+  .tp-ui-tz-mode .tp-ui-mobile-clock-wrapper.expanded {
+    grid-area: clock;
+  }
+
+  .tp-ui-tz-mode .tp-ui-body.expanded {
+    height: auto;
+    margin-top: 0;
+  }
+
+  .tp-ui-tz-mode .tp-ui-footer.expanded {
+    grid-area: footer;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+  }
+}

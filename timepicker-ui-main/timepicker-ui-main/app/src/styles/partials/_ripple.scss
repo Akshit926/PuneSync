@@ -1,0 +1,85 @@
+@use '../variables.scss' as *;
+
+[data-md3-ripple] {
+  position: relative;
+  isolation: isolate;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background-color: currentColor;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &::before {
+    transition: opacity var(--tp-duration-fast) var(--tp-easing-linear);
+  }
+
+  &::after {
+    clip-path: circle(calc(var(--ripple-size, 0px) / 2) at var(--ripple-x, 50%) var(--ripple-y, 50%));
+  }
+
+  @media (hover: hover) {
+    &:hover::before {
+      opacity: var(--tp-state-hover-opacity);
+    }
+  }
+
+  &#{$tp-focus-visible}::before {
+    opacity: var(--tp-state-focus-opacity);
+  }
+
+  &.is-pressed::before {
+    opacity: var(--tp-state-pressed-opacity);
+  }
+
+  &.is-rippling::after {
+    opacity: calc(var(--tp-state-pressed-opacity) * var(--tp-ripple-opacity));
+    animation: tp-ripple-expand var(--tp-duration-ripple) var(--tp-easing-standard);
+  }
+
+  &.is-rippling:not(.is-pressed)::after {
+    animation:
+      tp-ripple-expand var(--tp-duration-ripple) var(--tp-easing-standard),
+      tp-ripple-fade var(--tp-duration-ripple-fade) var(--tp-easing-standard) forwards;
+  }
+
+  &[aria-disabled='true']::before,
+  &.disabled::before {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.tp-ui-am,
+.tp-ui-pm,
+.tp-ui-input-wrapper {
+  overflow: hidden;
+}
+
+.tp-ui-input-ripple-wrapper::before,
+.tp-ui-input-ripple-wrapper::after {
+  z-index: 1;
+}
+
+@keyframes tp-ripple-expand {
+  from {
+    clip-path: circle(0 at var(--ripple-x, 50%) var(--ripple-y, 50%));
+  }
+}
+
+@keyframes tp-ripple-fade {
+  to {
+    opacity: 0;
+  }
+}

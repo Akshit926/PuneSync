@@ -1,0 +1,28 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-footer {
+    padding: var(--tp-spacing-xl);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  &-footer.expanded {
+    @media screen and (orientation: landscape) and (max-height: 480px) {
+      justify-content: space-between;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      left: 0;
+
+      .tp-ui-keyboard-icon-wrapper {
+        left: 0;
+      }
+    }
+  }
+
+  &-footer.mobile {
+    padding: var(--tp-spacing-xl);
+  }
+}

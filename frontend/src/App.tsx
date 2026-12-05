@@ -11,6 +11,7 @@ import {
   INITIAL_ROAD_ALERTS,
   buildRoutePlan,
 } from './data/puneTransitData';
+import { ALL_LOCATIONS } from './data/puneLocations';
 import {
   CommuterTab,
   CrowdLevel,
@@ -33,6 +34,29 @@ const BUILD_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
 const DEMO_USER_ID = 'commuter_pune_01';
+
+function formatTimeToHtml(timeStr: string): string {
+  // Convert "09:15 AM" -> "09:15", "02:30 PM" -> "14:30"
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!match) return timeStr;
+  let hours = parseInt(match[1], 10);
+  const mins = match[2];
+  const period = match[3]?.toUpperCase();
+  if (period === 'PM' && hours < 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
+  return `${String(hours).padStart(2, '0')}:${mins}`;
+}
+
+function formatHtmlTimeToApp(timeStr: string): string {
+  // Convert "09:15" -> "09:15 AM", "14:30" -> "02:30 PM"
+  const match = timeStr.trim().match(/^(\d{1,2}):(\d{2})$/);
+  if (!match) return timeStr;
+  let hours = parseInt(match[1], 10);
+  const mins = match[2];
+  const period = hours >= 12 ? 'PM' : 'AM';
+  const h12 = hours % 12 === 0 ? 12 : hours % 12;
+  return `${String(h12).padStart(2, '0')}:${mins} ${period}`;
+}
 
 export default function App() {
   const [mapsApiKey, setMapsApiKey] = useState<string>(BUILD_MAPS_API_KEY);
@@ -58,6 +82,12 @@ export default function App() {
   const [fromInput, setFromInput] = useState('Kothrud Depot');
   const [toInput, setToInput] = useState('Hinjawadi Phase 2');
   const [leaveAtInput, setLeaveAtInput] = useState('09:15 AM');
+  const [leaveAtHtmlInput, setLeaveAtHtmlInput] = useState('09:15');
+
+  const onChangeLeaveAt = useCallback((val: string) => {
+    setLeaveAtHtmlInput(val);
+    setLeaveAtInput(formatHtmlTimeToApp(val));
+  }, []);
   const [draftLocations, setDraftLocations] = useState<{
     from?: google.maps.LatLngLiteral;
     to?: google.maps.LatLngLiteral;
@@ -284,6 +314,12 @@ export default function App() {
     void fetchRoutePlan();
   };
 
+  const handleReverseRoute = () => {
+    setFromInput(toInput);
+    setToInput(fromInput);
+    setDraftLocations({ from: draftLocations.to, to: draftLocations.from });
+  };
+
   const handleTriggerFullBus = async () => {
     setCrowdLevel('full');
     setSelectedRouteMode('multimodal');
@@ -329,6 +365,7 @@ export default function App() {
     setFromInput('Kothrud Depot');
     setToInput('Hinjawadi Phase 2');
     setLeaveAtInput('09:15 AM');
+    setLeaveAtHtmlInput('09:15');
     setDraftLocations({});
     setAppliedSearch({
       from: 'Kothrud Depot',
@@ -525,16 +562,17 @@ export default function App() {
               apiKeyPresent={Boolean(mapsApiKey)}
               fromInput={fromInput}
               toInput={toInput}
-              leaveAtInput={leaveAtInput}
+              leaveAtInput={leaveAtHtmlInput}
               onChangeFrom={setFromInput}
               onChangeTo={setToInput}
-              onChangeLeaveAt={setLeaveAtInput}
+              onChangeLeaveAt={onChangeLeaveAt}
               onSelectFromLocation={(loc) =>
                 setDraftLocations((prev) => ({ ...prev, from: loc }))
               }
               onSelectToLocation={(loc) =>
                 setDraftLocations((prev) => ({ ...prev, to: loc }))
               }
+              onReverseRoute={handleReverseRoute}
               onFindRoute={handleFindRoute}
               routePlan={routePlan}
               routePlanLoading={routePlanLoading}
@@ -544,6 +582,7 @@ export default function App() {
               crowdLevel={crowdLevel}
               onSelectCrowdLevel={setCrowdLevel}
               onOpenAutoPodTab={() => setActiveTab('autopod')}
+              allLocations={ALL_LOCATIONS}
             />
           )}
 

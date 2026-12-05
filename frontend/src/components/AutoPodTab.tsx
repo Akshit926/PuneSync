@@ -45,7 +45,17 @@ export function AutoPodTab({
 
   const visibleRides = pods.filter((ride) => (womenOnly ? ride.womenOnly : true));
   const activeRide =
-    visibleRides.find((r) => r.id === selectedRideId) || visibleRides[0] || pods[0];
+    visibleRides.find((r) => r.id === selectedRideId) || visibleRides[0] || pods[0] || null;
+
+  if (!activeRide) {
+    return (
+      <div className="flex flex-col items-center justify-center py-gutter-xl text-center">
+        <p className="font-body text-body-sm text-on-surface-muted">
+          No auto-pods available
+        </p>
+      </div>
+    );
+  }
 
   const isReserved = reservedRideIds.includes(activeRide.id);
   const displayedRiders = verifiedOnly

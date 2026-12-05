@@ -799,13 +799,13 @@ class PuneSyncRepository:
         return doc_id
 
     def fetch_uningested_feedback(
-        self, model_target: Optional[str] = None, limit: int = 1000
+        self, model_target: Optional[str] = None, limit: int = 1000,
+        order_by: Optional[List[tuple]] = None
     ) -> List[Dict[str, Any]]:
         """Fetch feedback rows where ingested=False, optionally filtered by model_target."""
         filters: List[tuple] = [("ingested", "==", False)]
         if model_target:
             filters.append(("model_target", "==", model_target))
-        order_by = [("timestamp", "asc")]
         return self._col_query(
             COLLECTION_ML_FEEDBACK_LOGS,
             filters=filters,
@@ -833,7 +833,7 @@ class PuneSyncRepository:
 
     def get_uningested_feedback_count(self) -> int:
         """Return the count of un-ingested feedback rows."""
-        return len(self.fetch_uningested_feedback(limit=10000))
+        return len(self.fetch_uningested_feedback(limit=10000, order_by=None))
 
     # ------------------------------------------------------------------ #
     # ML model registry

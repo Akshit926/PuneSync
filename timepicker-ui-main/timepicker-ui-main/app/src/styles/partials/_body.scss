@@ -1,0 +1,21 @@
+@use '../variables.scss' as *;
+
+.tp-ui {
+  &-body {
+    height: 256px;
+    width: 256px;
+    margin: 0 auto;
+    position: relative;
+    border-radius: 100%;
+
+    &.expanded {
+      @media screen and (orientation: landscape) and (max-height: 480px) {
+        padding-right: 0;
+        padding-left: 0;
+        display: flex;
+        height: 100%;
+        margin-top: 48px;
+      }
+    }
+  }
+}

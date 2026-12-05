@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "allowSyntheticDefaultImports": true,
+    "declaration": true,
+    "declarationDir": "./dist/types",
+    "esModuleInterop": true,
+    "experimentalDecorators": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": ["dom", "ESNext", "dom.iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "noErrorTruncation": true,
+    "noImplicitAny": true,
+    "removeComments": false,
+    "sourceMap": false,
+    "strict": true,
+    "target": "es2020",
+    "typeRoots": ["./node_modules/@types", "./typings", "./dist/types", "./types"],
+    "types": ["node", "jest"]
+  },
+  "include": ["./.eslintrc.js", "src", "docs/index.ts", "docs/examples", "tests", "*.ts"],
+  "exclude": [
+    "./dist",
+    "node_modules",
+    "src/styles",
+    "./webpack.config.js",
+    "rollup.config.cjs",
+    "./.eslintignore",
+    "./typings"
+  ]
+}

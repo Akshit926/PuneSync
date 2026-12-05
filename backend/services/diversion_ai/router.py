@@ -27,15 +27,15 @@ router = APIRouter(prefix="/api/diversions", tags=["Diversion Lens AI"])
 _lens = GeminiLens(repo=shared_repo)
 
 
+def _engine_list_active():
+    return _lens.repo.list_active_diversions()
+
+
 @router.get("", response_model=List[Any], summary="List all active diversions")
 def list_diversions() -> List[Dict[str, Any]]:
     """Return all currently active diversion records."""
     divs = _engine_list_active()
     return [d.model_dump() for d in divs]
-
-
-def _engine_list_active():
-    return _lens.repo.list_active_diversions()
 
 
 @router.post("/report", summary="Report a new diversion (note + optional image)")
